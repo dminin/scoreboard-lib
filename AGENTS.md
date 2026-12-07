@@ -31,6 +31,20 @@ This file provides guidance to AI Coding Agent when working with code in this re
 - Do not inject repositories into controllers; always go through the service layer.
 - Use pagination for database queries. Avoid N+1 queries. Avoid complex queries with multiple joins.
 
+## Testing (TDD)
+Build every behavior test-first, in vertical slices:
+1. **Red**: write one failing test for one behavior. Run it and see it fail for the expected reason.
+2. **Green**: write the minimal code that makes it pass.
+3. Repeat with the next slice. Each test follows what the last slice taught.
+
+Rules:
+- Test at the public seam: the library's public API (for example `Scoreboard`). Observe behavior only through that API, so tests survive refactoring.
+- Take expected values from the spec: literals and worked examples from the requirements (for example the summary order example), never values recomputed the way the code computes them.
+- Use JUnit 5 and AssertJ, which the pom already has.
+- Name tests `methodUnderTest_condition_expectedResult`, for example `startMatch_whenTeamAlreadyPlaying_throws`.
+- A slice is done when `./mvnw verify` is green (compile, Checkstyle, tests).
+- Commit each slice with its test and its code together, so every commit keeps CI green.
+
 ## Project Documentation
 Update `README.md` and `AI.md` in the same commit as the change they describe. A change is done when both files are current.
 

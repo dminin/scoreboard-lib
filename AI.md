@@ -67,3 +67,19 @@ AI was used as a pair programmer: to read the requirements, plan the work, make 
 > add GitHub CI job
 
 **Result:** `.github/workflows/ci.yml` runs `./mvnw verify` on Temurin 21 with the Maven cache, for pushes to `main` and for pull requests. Not run on GitHub yet.
+
+### 6. Testing instructions
+
+**Prompt:**
+
+> update AGENTS.md with testing instructions: use TDD
+
+**Clarifications that the agent asked, and the answers:**
+
+| Question | Answer |
+|----------|--------|
+| How detailed should the TDD section be? | Short, project-specific rules inline |
+| How should TDD show in git history? | One commit per slice that holds the test and the code |
+| Which test naming convention? | `methodUnderTest_condition_expectedResult` |
+
+**Result:** new "Testing (TDD)" section in `AGENTS.md`. TDD row in the README design decisions.

@@ -46,6 +46,7 @@ _To be documented with the implementation._
 | Maven with wrapper | The task requires Maven. The wrapper gives the same Maven version to all reviewers. |
 | JUnit 5 + AssertJ | Standard test stack. AssertJ gives clear assertions for ordered collections. |
 | Checkstyle with Google Java Style | One known style standard, checked at the `validate` phase. Violations of warning level or higher fail the build. Config: `src/main/resources/checkstyle/checkstyle.xml` (from Checkstyle 14.5.0 `google_checks.xml`, with 4-space indentation instead of 2). |
+| TDD in vertical slices, one commit per slice | Each behavior starts as a failing test at the public API. The test and the code go in one commit, so every commit builds and CI stays green. Trade-off: the red step is not visible as its own commit. |
 | No runtime dependencies | The library is small. Fewer dependencies make it easier to use. |
 
 ## Trade-offs
