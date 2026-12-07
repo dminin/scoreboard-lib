@@ -35,3 +35,27 @@ AI was used as a pair programmer: to read the requirements, plan the work, make 
 | What to do with `.idea/`? | Ignore all of it |
 
 **Result:** this commit - `pom.xml`, Maven wrapper, `.gitignore`, package skeleton, smoke test, `README.md`, `AI.md`.
+
+### 2. Project rules for agents
+
+**Prompt:**
+
+> update AGENTS.md with: AI.md should track [summary of AI use, prompt history and context, artifacts] and README.md should track [assumptions, reasoning, trade-offs]
+
+**Result:** new "Project Documentation" section in `AGENTS.md`.
+
+### 3. Checkstyle
+
+**Prompt:**
+
+> add maven-checkstyle-plugin and use Google Java Style. Store in /src/main/resources/checkstyle/checkstyle.xml
+
+**Result:** plugin in `pom.xml`, Google config from Checkstyle 14.5.0. The config path is a file path, because resources are not on the plugin classpath at `validate`. The smoke test was re-indented to 2 spaces.
+
+### 4. Indentation
+
+**Prompt:**
+
+> Use 4 spaces for indentation.
+
+**Result:** the Checkstyle `Indentation` module uses 4 spaces (basic offset, case, array init). The smoke test uses 4 spaces again.
