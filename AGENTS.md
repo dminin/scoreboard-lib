@@ -30,3 +30,16 @@ This file provides guidance to AI Coding Agent when working with code in this re
 - Use derived JPA queries whenever possible; avoid native queries unless truly required.
 - Do not inject repositories into controllers; always go through the service layer.
 - Use pagination for database queries. Avoid N+1 queries. Avoid complex queries with multiple joins.
+
+## Project Documentation
+Update `README.md` and `AI.md` in the same commit as the change they describe. A change is done when both files are current.
+
+`README.md` tracks:
+- Assumptions made to resolve open questions in the requirements.
+- Reasoning behind each design decision.
+- Trade-offs made.
+
+`AI.md` tracks:
+- A short summary of how AI tools were used.
+- The prompt history and other contextual information (clarifying questions and answers).
+- Each artifact that guided the implementation (requirements, plans, specs).
