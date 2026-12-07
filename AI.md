@@ -59,3 +59,11 @@ AI was used as a pair programmer: to read the requirements, plan the work, make 
 > Use 4 spaces for indentation.
 
 **Result:** the Checkstyle `Indentation` module uses 4 spaces (basic offset, case, array init). The smoke test uses 4 spaces again.
+
+### 5. CI
+
+**Prompt:**
+
+> add GitHub CI job
+
+**Result:** `.github/workflows/ci.yml` runs `./mvnw verify` on Temurin 21 with the Maven cache, for pushes to `main` and for pull requests. Not run on GitHub yet.

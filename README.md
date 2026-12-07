@@ -23,6 +23,7 @@ Bootstrap only. The build, test setup, and documentation skeleton are ready. The
 |------|---------|
 | `src/main/java/com/sportradar/scoreboard` | Library code |
 | `src/test/java/com/sportradar/scoreboard` | Unit tests |
+| `.github/workflows/ci.yml` | GitHub Actions job: `./mvnw verify` (compile, Checkstyle, tests) on Java 21 for each push to `main` and each pull request |
 | `AI.md` | How AI was used to make this library |
 
 ## Planned scope
