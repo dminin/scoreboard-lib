@@ -93,7 +93,8 @@ public final class InMemoryScoreboard implements Scoreboard {
     public List<Match> getSummary() {
         synchronized (lock) {
             return matches.values().stream()
-                    .sorted(Comparator.comparingInt(InMemoryScoreboard::totalScore).reversed())
+                    .sorted(Comparator.comparingInt(InMemoryScoreboard::totalScore).reversed()
+                            .thenComparing(Match::id, Comparator.reverseOrder()))
                     .toList();
         }
     }

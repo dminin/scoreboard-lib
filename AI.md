@@ -206,3 +206,4 @@ AI was used as a pair programmer: to read the requirements, plan the work, make 
 - Slice 0 (score limit): `requireScore` also rejects a score more than `MAX_SCORE` (99). The check runs before the lock, so a bad call never changes the match.
 - Slice 1 (empty summary): `getSummary` returns `Stream.toList()` of the values, made under the lock. The empty list comes first, so the API exists before the order rules.
 - Slice 2 (order by total): a `Comparator` on the `int` total, reversed. The test starts the matches in an order that is not the expected order, so it failed before the sort.
+- Slice 3 (tie-break): `thenComparing(Match::id, reverseOrder())`. Without it, the matches with equal totals came in ascending id order, so the test failed first.

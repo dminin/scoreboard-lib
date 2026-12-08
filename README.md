@@ -97,7 +97,7 @@ public class ScoreboardConfig {
 - `updateScore` for a finished match is an error, because the match is no longer in progress.
 - When a match finishes, its teams are free again and can start a new match.
 - The id of a finished match is not given to a new match. An old id never points to a different match.
-- The summary (later feature) puts the most recently started match first by `startedAt`. When two matches have the same `startedAt`, the match with the higher id comes first.
+- "Most recently started" means the match with the higher id. Ids come from a counter, so they give the start order. `startedAt` is not used for the order, because 2 matches can start in the same millisecond.
 
 ## Design decisions
 
@@ -120,6 +120,7 @@ public class ScoreboardConfig {
 | `void updateScore(Long matchId, int homeScore, int awayScore)` | Callers read the new state with `findMatch`. `int` scores cannot be null. |
 | `void finishMatch(Long matchId)` | The caller does not need the final score now. It can read it with `findMatch` before the finish. |
 | `List<Match> getSummary()` returns a snapshot made under the lock (`Stream.toList()`) | Nobody can change the list, and later updates do not change a list that a caller already has. The `Match` records in it cannot change. |
+| The id breaks ties in the summary | The id is unique and gives the start order. Equal `startedAt` values are possible. |
 | The total score is an `int` sum | A score is at most 99, so a total is at most 198. An `int` cannot overflow, and no `long` is necessary. |
 | `updateScore` puts a new `Match` record under the lock | `Match` stays a plain immutable record without extra methods. Readers never see a half-updated match. |
 | `Instant.now()`, no injected `Clock` | Simple API. The tests check that `startedAt` is between two `Instant.now()` calls. |
