@@ -210,6 +210,28 @@ class InMemoryScoreboardTest {
         assertThat(match.awayScore()).isEqualTo(1);
     }
 
+    @Test
+    void updateScore_concurrentDistinctMatches_allScoresStored() throws Exception {
+        int threads = 50;
+        List<Long> ids = IntStream.range(0, threads)
+                .mapToObj(i -> scoreboard.startMatch("Home" + i, "Away" + i))
+                .toList();
+        List<Callable<Long>> tasks = IntStream.range(0, threads)
+                .<Callable<Long>>mapToObj(i -> () -> {
+                    scoreboard.updateScore(ids.get(i), i, i + 1);
+                    return ids.get(i);
+                })
+                .toList();
+
+        runAtOnce(tasks).forEach(Future::resultNow);
+
+        IntStream.range(0, threads).forEach(i -> {
+            Match match = scoreboard.findMatch(ids.get(i)).orElseThrow();
+            assertThat(match.homeScore()).isEqualTo(i);
+            assertThat(match.awayScore()).isEqualTo(i + 1);
+        });
+    }
+
     private static List<Future<Long>> runAtOnce(List<Callable<Long>> tasks) throws Exception {
         CountDownLatch start = new CountDownLatch(1);
         ExecutorService executor = Executors.newFixedThreadPool(tasks.size());

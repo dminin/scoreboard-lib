@@ -150,3 +150,4 @@ AI was used as a pair programmer: to read the requirements, plan the work, make 
 - Slice 2 (lower score): the test passed on its first run, because slice 1 already sets absolute scores. The test stays, because it pins the VAR rule.
 - Slice 3 (unknown or null id): `findMatch` and `updateScore` now share one null-id check.
 - Slice 4 (negative score): the check runs before the lock, so a bad call never changes the match.
+- Slice 5 (concurrent updates): the test passed on its first run, because the lock from start match already guards the map. The test stays as a guard against later changes to the locking.
