@@ -75,14 +75,19 @@ public final class InMemoryScoreboard implements Scoreboard {
         requireId(matchId);
         requireScore(homeScore, "Home score");
         requireScore(awayScore, "Away score");
+        Match previous;
+        Match updated;
         synchronized (lock) {
-            var match = matches.get(matchId);
-            if (match == null) {
+            previous = matches.get(matchId);
+            if (previous == null) {
                 throw new IllegalArgumentException("No match in progress with id " + matchId);
             }
-            matches.put(matchId, new Match(matchId, match.homeTeam(), match.awayTeam(),
-                    homeScore, awayScore, match.startedAt()));
+            updated = new Match(matchId, previous.homeTeam(), previous.awayTeam(),
+                    homeScore, awayScore, previous.startedAt());
+            matches.put(matchId, updated);
         }
+        LOGGER.log(Level.DEBUG, () -> "Match " + matchId + " score updated: " + describe(updated)
+                + " (was " + previous.homeScore() + " - " + previous.awayScore() + ")");
     }
 
     @Override

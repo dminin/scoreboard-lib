@@ -27,6 +27,19 @@ class InMemoryScoreboardLoggingTest {
                         tuple(Level.DEBUG, "Match " + id + " started: Mexico 0 - Canada 0"));
     }
 
+    @Test
+    void updateScore_withValidScores_logsNewAndPreviousScoreAtDebug() {
+        var id = scoreboard.startMatch("Mexico", "Canada");
+        scoreboard.updateScore(id, 0, 2);
+        RecordingLoggerFinder.RECORDS.clear();
+
+        scoreboard.updateScore(id, 0, 5);
+
+        assertThat(records()).extracting(LogRecord::level, LogRecord::message)
+                .containsExactly(tuple(Level.DEBUG,
+                        "Match " + id + " score updated: Mexico 0 - Canada 5 (was 0 - 2)"));
+    }
+
     private static List<LogRecord> records() {
         return RecordingLoggerFinder.RECORDS.stream()
                 .filter(r -> r.logger().equals(InMemoryScoreboard.class.getName()))
