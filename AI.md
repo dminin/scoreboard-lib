@@ -144,3 +144,7 @@ AI was used as a pair programmer: to read the requirements, plan the work, make 
 | Which concurrency test? | N threads update N different matches at the same time; all final scores are correct |
 
 **Result:** one commit for each TDD slice (5 slices). Each commit has the test, the code, and the documentation.
+
+**Notes from the implementation:**
+
+- Slice 2 (lower score): the test passed on its first run, because slice 1 already sets absolute scores. The test stays, because it pins the VAR rule.

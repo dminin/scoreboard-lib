@@ -171,6 +171,18 @@ class InMemoryScoreboardTest {
                 original.startedAt()));
     }
 
+    @Test
+    void updateScore_withLowerScore_setsLowerScore() {
+        Long id = scoreboard.startMatch("Mexico", "Canada");
+        scoreboard.updateScore(id, 2, 1);
+
+        scoreboard.updateScore(id, 1, 1);
+
+        Match match = scoreboard.findMatch(id).orElseThrow();
+        assertThat(match.homeScore()).isEqualTo(1);
+        assertThat(match.awayScore()).isEqualTo(1);
+    }
+
     private static List<Future<Long>> runAtOnce(List<Callable<Long>> tasks) throws Exception {
         CountDownLatch start = new CountDownLatch(1);
         ExecutorService executor = Executors.newFixedThreadPool(tasks.size());
