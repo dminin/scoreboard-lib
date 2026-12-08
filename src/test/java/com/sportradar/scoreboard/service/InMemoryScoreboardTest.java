@@ -264,6 +264,16 @@ class InMemoryScoreboardTest {
                 .hasMessageContaining(String.valueOf(id));
     }
 
+    @Test
+    void updateScore_whenMatchFinished_throws() {
+        Long id = scoreboard.startMatch("Mexico", "Canada");
+        scoreboard.finishMatch(id);
+
+        assertThatThrownBy(() -> scoreboard.updateScore(id, 1, 0))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining(String.valueOf(id));
+    }
+
     private static List<Future<Long>> runAtOnce(List<Callable<Long>> tasks) throws Exception {
         CountDownLatch start = new CountDownLatch(1);
         ExecutorService executor = Executors.newFixedThreadPool(tasks.size());
