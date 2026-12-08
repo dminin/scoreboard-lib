@@ -249,3 +249,4 @@ AI was used as a pair programmer: to read the requirements, plan the work, make 
 - Slice 3 (order): the test passed at the first run, because `addFirst` from slice 2 already gives the order. The test stays as a guard: start A, B, C; finish B, A, C; expect C, A, B.
 - Slice 4 (snapshot): two guard tests, in the style of the `getSummary` snapshot tests. They passed at the first run, because `List.copyOf` from slice 2 already gives an unmodifiable copy.
 - Slice 5 (guards): three guard tests. A failed finish does not add to the history, a rematch gives two entries, and `findMatch` of a finished id is empty. All passed at the first run.
+- Slice 6 (concurrency): 50 threads finish 50 different matches at once. The history has every id exactly once, and the summary is empty. It passed at the first run, because the move is under the lock.

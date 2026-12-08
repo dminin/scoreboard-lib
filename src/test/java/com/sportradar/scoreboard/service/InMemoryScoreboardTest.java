@@ -521,6 +521,27 @@ class InMemoryScoreboardTest {
         assertThat(scoreboard.getFinishedMatches()).extracting(Match::id).containsExactly(id);
     }
 
+    @Test
+    void getFinishedMatches_whenManyThreadsFinish_containsEveryMatchOnce() throws Exception {
+        var threads = 50;
+        var ids = IntStream.range(0, threads)
+                .mapToObj(i -> scoreboard.startMatch("Home" + i, "Away" + i))
+                .toList();
+        var tasks = ids.stream()
+                .<Callable<Long>>map(id -> () -> {
+                    scoreboard.finishMatch(id);
+                    return id;
+                })
+                .toList();
+
+        runAtOnce(tasks).forEach(Future::resultNow);
+
+        assertThat(scoreboard.getFinishedMatches()).extracting(Match::id)
+                .doesNotHaveDuplicates()
+                .containsExactlyInAnyOrderElementsOf(ids);
+        assertThat(scoreboard.getSummary()).isEmpty();
+    }
+
     private static List<Future<Long>> runAtOnce(List<Callable<Long>> tasks) throws Exception {
         var start = new CountDownLatch(1);
         var executor = Executors.newFixedThreadPool(tasks.size());

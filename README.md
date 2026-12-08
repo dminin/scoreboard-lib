@@ -149,3 +149,4 @@ public class ScoreboardConfig {
 - A failed finish (unknown id, second finish) does not add to the history.
 - A rematch of the same teams gives a second entry with its own id.
 - `findMatch` finds only matches in progress. A finished match is only in the history, because `Match` has no status field to tell the two states apart.
+- Concurrent finishes of different matches add each match to the history exactly once, because the move happens under the same lock.
