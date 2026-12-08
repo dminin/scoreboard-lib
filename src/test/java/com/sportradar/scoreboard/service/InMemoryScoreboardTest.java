@@ -444,6 +444,21 @@ class InMemoryScoreboardTest {
                 .containsExactly(tuple(id, "Mexico", "Canada", 0, 5));
     }
 
+    @Test
+    void getFinishedMatches_whenManyFinished_returnsMostRecentlyFinishedFirst() {
+        var mexico = scoreboard.startMatch("Mexico", "Canada");
+        var spain = scoreboard.startMatch("Spain", "Brazil");
+        var germany = scoreboard.startMatch("Germany", "France");
+
+        scoreboard.finishMatch(spain);
+        scoreboard.finishMatch(mexico);
+        scoreboard.finishMatch(germany);
+
+        assertThat(scoreboard.getFinishedMatches())
+                .extracting(Match::id)
+                .containsExactly(germany, mexico, spain);
+    }
+
     private static List<Future<Long>> runAtOnce(List<Callable<Long>> tasks) throws Exception {
         var start = new CountDownLatch(1);
         var executor = Executors.newFixedThreadPool(tasks.size());

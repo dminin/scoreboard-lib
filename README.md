@@ -144,3 +144,4 @@ public class ScoreboardConfig {
 
 - An empty history gives an empty list.
 - `finishMatch` adds the match with its final score to the history.
+- The most recently finished match comes first.
