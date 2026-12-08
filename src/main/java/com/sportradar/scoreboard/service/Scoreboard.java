@@ -61,7 +61,7 @@ public interface Scoreboard {
     void finishMatch(Long matchId);
 
     /**
-     * Returns the matches in progress.
+     * Returns the matches in progress, the highest total score first.
      *
      * <p>The list is a snapshot: nobody can change it, and later calls do not change it.
      *

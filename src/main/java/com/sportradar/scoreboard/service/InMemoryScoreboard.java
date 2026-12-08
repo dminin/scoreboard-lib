@@ -3,6 +3,7 @@ package com.sportradar.scoreboard.service;
 import com.sportradar.scoreboard.model.Match;
 import java.time.Instant;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -91,8 +92,14 @@ public final class InMemoryScoreboard implements Scoreboard {
     @Override
     public List<Match> getSummary() {
         synchronized (lock) {
-            return matches.values().stream().toList();
+            return matches.values().stream()
+                    .sorted(Comparator.comparingInt(InMemoryScoreboard::totalScore).reversed())
+                    .toList();
         }
+    }
+
+    private static int totalScore(Match match) {
+        return match.homeScore() + match.awayScore();
     }
 
     private static void requireId(Long id) {

@@ -120,12 +120,14 @@ public class ScoreboardConfig {
 | `void updateScore(Long matchId, int homeScore, int awayScore)` | Callers read the new state with `findMatch`. `int` scores cannot be null. |
 | `void finishMatch(Long matchId)` | The caller does not need the final score now. It can read it with `findMatch` before the finish. |
 | `List<Match> getSummary()` returns a snapshot made under the lock (`Stream.toList()`) | Nobody can change the list, and later updates do not change a list that a caller already has. The `Match` records in it cannot change. |
+| The total score is an `int` sum | A score is at most 99, so a total is at most 198. An `int` cannot overflow, and no `long` is necessary. |
 | `updateScore` puts a new `Match` record under the lock | `Match` stays a plain immutable record without extra methods. Readers never see a half-updated match. |
 | `Instant.now()`, no injected `Clock` | Simple API. The tests check that `startedAt` is between two `Instant.now()` calls. |
 
 ## Trade-offs
 
 - One lock for all operations: simple and safe, but threads wait for each other. This is acceptable for the size of a live scoreboard.
+- `getSummary` sorts all matches on each call (O(n log n)). A live scoreboard has few matches, so a sorted index is not necessary.
 - No injected `Clock`: tests cannot set an exact `startedAt`. They check a time window. Equal `startedAt` values are possible, so the id breaks ties.
 - Simple name rule: an all-upper-case word stays as given, so `USA` stays `USA` but `usa` becomes `Usa`. Names such as `Guinea-Bissau` lose the second capital letter. A full list of team names would fix this, but it is out of scope.
 

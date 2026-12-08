@@ -349,6 +349,21 @@ class InMemoryScoreboardTest {
         assertThat(scoreboard.getSummary()).isEmpty();
     }
 
+    @Test
+    void getSummary_withDifferentTotals_ordersByTotalDescending() {
+        Long mexico = scoreboard.startMatch("Mexico", "Canada");
+        Long spain = scoreboard.startMatch("Spain", "Brazil");
+        Long germany = scoreboard.startMatch("Germany", "France");
+        scoreboard.updateScore(mexico, 3, 2);
+        scoreboard.updateScore(spain, 1, 0);
+        scoreboard.updateScore(germany, 2, 1);
+
+        List<Match> summary = scoreboard.getSummary();
+
+        assertThat(summary).extracting(Match::homeTeam)
+                .containsExactly("Mexico", "Germany", "Spain");
+    }
+
     private static List<Future<Long>> runAtOnce(List<Callable<Long>> tasks) throws Exception {
         CountDownLatch start = new CountDownLatch(1);
         ExecutorService executor = Executors.newFixedThreadPool(tasks.size());
