@@ -5,6 +5,15 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.sportradar.scoreboard.model.Match;
 import java.time.Instant;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.IntStream;
+import java.util.stream.LongStream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -117,5 +126,55 @@ class InMemoryScoreboardTest {
 
         assertThat(scoreboard.findMatch(first)).contains(original);
         assertThat(scoreboard.startMatch("Spain", "Brazil")).isEqualTo(2L);
+    }
+
+    @Test
+    void startMatch_concurrentDistinctTeams_allMatchesStored() throws Exception {
+        int threads = 50;
+        List<Callable<Long>> tasks = IntStream.range(0, threads)
+                .<Callable<Long>>mapToObj(i -> () -> scoreboard.startMatch("Home" + i, "Away" + i))
+                .toList();
+
+        List<Long> ids = runAtOnce(tasks).stream().map(Future::resultNow).toList();
+
+        List<Long> expectedIds = LongStream.rangeClosed(1, threads).boxed().toList();
+        assertThat(ids).containsExactlyInAnyOrderElementsOf(expectedIds);
+        ids.forEach(id -> assertThat(scoreboard.findMatch(id)).isPresent());
+    }
+
+    @Test
+    void startMatch_concurrentSameTeam_onlyOneSucceeds() throws Exception {
+        int threads = 50;
+        List<Callable<Long>> tasks = IntStream.range(0, threads)
+                .<Callable<Long>>mapToObj(i -> () -> scoreboard.startMatch("Mexico", "Team" + i))
+                .toList();
+
+        List<Future<Long>> futures = runAtOnce(tasks);
+
+        assertThat(futures).filteredOn(f -> f.state() == Future.State.SUCCESS).hasSize(1);
+        assertThat(futures).filteredOn(f -> f.state() != Future.State.SUCCESS)
+                .extracting(Future::exceptionNow)
+                .hasOnlyElementsOfType(IllegalStateException.class);
+        assertThat(scoreboard.findMatch(1L)).isPresent();
+        assertThat(scoreboard.findMatch(2L)).isEmpty();
+    }
+
+    private static List<Future<Long>> runAtOnce(List<Callable<Long>> tasks) throws Exception {
+        CountDownLatch start = new CountDownLatch(1);
+        ExecutorService executor = Executors.newFixedThreadPool(tasks.size());
+        try {
+            final List<Future<Long>> futures = tasks.stream()
+                    .map(task -> executor.submit(() -> {
+                        start.await();
+                        return task.call();
+                    }))
+                    .toList();
+            start.countDown();
+            executor.shutdown();
+            assertThat(executor.awaitTermination(10, TimeUnit.SECONDS)).isTrue();
+            return futures;
+        } finally {
+            executor.shutdownNow();
+        }
     }
 }

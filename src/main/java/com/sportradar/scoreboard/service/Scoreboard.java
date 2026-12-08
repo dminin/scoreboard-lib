@@ -5,6 +5,8 @@ import java.util.Optional;
 
 /**
  * Live scoreboard of the matches that are in progress.
+ *
+ * <p>Implementations are thread-safe. Many threads can call the methods at the same time.
  */
 public interface Scoreboard {
 
