@@ -1,0 +1,35 @@
+package com.sportradar.scoreboard.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
+
+import com.sportradar.scoreboard.service.RecordingLoggerFinder.LogRecord;
+import java.lang.System.Logger.Level;
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+class InMemoryScoreboardLoggingTest {
+
+    private final Scoreboard scoreboard = new InMemoryScoreboard();
+
+    @BeforeEach
+    void clearRecords() {
+        RecordingLoggerFinder.RECORDS.clear();
+    }
+
+    @Test
+    void startMatch_withValidTeams_logsStartAtDebug() {
+        var id = scoreboard.startMatch("Mexico", "Canada");
+
+        assertThat(records()).extracting(LogRecord::level, LogRecord::message)
+                .containsExactly(
+                        tuple(Level.DEBUG, "Match " + id + " started: Mexico 0 - Canada 0"));
+    }
+
+    private static List<LogRecord> records() {
+        return RecordingLoggerFinder.RECORDS.stream()
+                .filter(r -> r.logger().equals(InMemoryScoreboard.class.getName()))
+                .toList();
+    }
+}

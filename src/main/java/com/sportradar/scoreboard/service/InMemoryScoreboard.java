@@ -1,6 +1,7 @@
 package com.sportradar.scoreboard.service;
 
 import com.sportradar.scoreboard.model.Match;
+import java.lang.System.Logger.Level;
 import java.time.Instant;
 import java.util.ArrayDeque;
 import java.util.Arrays;
@@ -20,6 +21,8 @@ import java.util.stream.Collectors;
  */
 public final class InMemoryScoreboard implements Scoreboard {
 
+    private static final System.Logger LOGGER =
+            System.getLogger(InMemoryScoreboard.class.getName());
     private static final int MAX_SCORE = 99;
 
     private final Object lock = new Object();
@@ -39,15 +42,18 @@ public final class InMemoryScoreboard implements Scoreboard {
         if (homeKey.equals(awayKey)) {
             throw new IllegalArgumentException("A team cannot play against itself: " + home);
         }
+        Match match;
         synchronized (lock) {
             requireNotPlaying(homeKey, home);
             requireNotPlaying(awayKey, away);
             Long id = ++lastId;
-            matches.put(id, new Match(id, home, away, 0, 0, Instant.now()));
+            match = new Match(id, home, away, 0, 0, Instant.now());
+            matches.put(id, match);
             activeTeamKeys.add(homeKey);
             activeTeamKeys.add(awayKey);
-            return id;
         }
+        LOGGER.log(Level.DEBUG, () -> "Match " + match.id() + " started: " + describe(match));
+        return match.id();
     }
 
     private void requireNotPlaying(String teamKey, String team) {
@@ -108,6 +114,11 @@ public final class InMemoryScoreboard implements Scoreboard {
         synchronized (lock) {
             return List.copyOf(finishedMatches);
         }
+    }
+
+    private static String describe(Match match) {
+        return match.homeTeam() + " " + match.homeScore() + " - "
+                + match.awayTeam() + " " + match.awayScore();
     }
 
     private static int totalScore(Match match) {

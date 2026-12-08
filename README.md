@@ -49,6 +49,16 @@ public class ScoreboardConfig {
 }
 ```
 
+## Logging
+
+The library logs with `System.Logger` from the JDK, so it has no logging dependency. It logs only at `DEBUG`:
+
+```text
+Match 1 started: Mexico 0 - Canada 0
+```
+
+It logs nothing at `INFO` or higher and it does not log errors, because it throws an exception and the caller decides what to log. To see the logs in an SLF4J application, add the `org.slf4j:slf4j-jdk-platform-logging` bridge and set the level of the `com.sportradar.scoreboard` logger to `DEBUG`.
+
 ## Requirements
 
 - JDK 21 or later
@@ -128,6 +138,11 @@ public class ScoreboardConfig {
 | The total score is an `int` sum | A score is at most 99, so a total is at most 198. An `int` cannot overflow, and no `long` is necessary. |
 | `updateScore` puts a new `Match` record under the lock | `Match` stays a plain immutable record without extra methods. Readers never see a half-updated match. |
 | `Instant.now()`, no injected `Clock` | Simple API. The tests check that `startedAt` is between two `Instant.now()` calls. |
+| `System.Logger` from the JDK | No runtime dependency. The application sends the logs to its own framework (SLF4J, Log4j) through a bridge. |
+| Logs only at `DEBUG` | A library must not fill the logs of the application. |
+| No log for a failed call | The exception already tells the caller. A log line and an exception give the same error two times. |
+| Lazy `Supplier<String>` with string concatenation | A disabled `DEBUG` level costs almost nothing. The format-argument form uses `MessageFormat`, which writes a `Long` id with locale grouping (`1,234`) and boxes the arguments into an array also when `DEBUG` is off. |
+| Log after the lock is released | A slow log handler does not block other threads. The log uses the `Match` record kept in a local variable. |
 
 ## Trade-offs
 

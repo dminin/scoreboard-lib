@@ -250,3 +250,27 @@ AI was used as a pair programmer: to read the requirements, plan the work, make 
 - Slice 4 (snapshot): two guard tests, in the style of the `getSummary` snapshot tests. They passed at the first run, because `List.copyOf` from slice 2 already gives an unmodifiable copy.
 - Slice 5 (guards): three guard tests. A failed finish does not add to the history, a rematch gives two entries, and `findMatch` of a finished id is empty. All passed at the first run.
 - Slice 6 (concurrency): 50 threads finish 50 different matches at once. The history has every id exactly once, and the summary is empty. It passed at the first run, because the move is under the lock.
+
+### 14. Logging
+
+**Prompt:**
+
+> /grill-me add logging to the scoreboard. It is a library, so please keep it quiet and do not add a dependency. Use System.Logger from the JDK. Log start, update and finish at DEBUG, with the match id, the teams and the score. Nothing at INFO or above. Do not log errors. Use the lazy form (a Supplier or format arguments), so a disabled DEBUG level costs almost nothing. If you see a better option, tell me why before you start.
+
+**Clarifications that the agent asked, and the answers:**
+
+| Question | Answer |
+|----------|--------|
+| Supplier or format arguments? | Supplier only. The agent pushed back on format arguments: `MessageFormat` writes a `Long` id with locale grouping (`1,234`), and the varargs box the values into an array also when `DEBUG` is off |
+| Log inside or after the lock? | After the lock; keep the `Match` in a local variable, so a slow log handler does not block other threads |
+| Message format? | `Match 1 started: Mexico 0 - Canada 0`, `Match 1 score updated: Mexico 0 - Canada 5 (was 0 - 0)`, `Match 1 finished: Mexico 0 - Canada 5` |
+| Log the read operations? | No |
+| Logger name? | `InMemoryScoreboard.class.getName()` in a `private static final` field |
+| How to test? | A test-only `System.LoggerFinder`, registered in `src/test/resources/META-INF/services`, records the level and the message of each call |
+| Documentation? | A short README "Logging" section and rows in the design table |
+
+**Result:** user answer "implement" accepted all recommendations. One commit for each TDD slice.
+
+**Notes from the implementation:**
+
+- Slice 1 (start): `RecordingLoggerFinder` and its services file are in `src/test`. The test failed because no record was found. `startMatch` keeps the new `Match` in a local variable and logs after the lock. Checkstyle found one test line over 100 characters, and the agent wrapped it.
