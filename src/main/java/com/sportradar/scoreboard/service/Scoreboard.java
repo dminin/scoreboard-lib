@@ -54,6 +54,8 @@ public interface Scoreboard {
      * Finishes a match that is in progress and removes it from the scoreboard.
      *
      * @param matchId id of the match
+     * @throws IllegalArgumentException if the id is null, or no match with this id is in progress
+     *                                  (also when the match is already finished)
      */
     void finishMatch(Long matchId);
 }

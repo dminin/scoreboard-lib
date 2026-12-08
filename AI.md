@@ -173,3 +173,4 @@ AI was used as a pair programmer: to read the requirements, plan the work, make 
 **Notes from the implementation:**
 
 - Slice 1 (finish removes the match): the minimal code removes the match from the map.
+- Slice 2 (unknown, null, or finished id): `requireId` runs before the lock; a `null` result from `matches.remove` gives the same message as `updateScore`.

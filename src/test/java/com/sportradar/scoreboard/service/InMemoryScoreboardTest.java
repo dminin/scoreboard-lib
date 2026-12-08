@@ -241,6 +241,29 @@ class InMemoryScoreboardTest {
         assertThat(scoreboard.findMatch(id)).isEmpty();
     }
 
+    @Test
+    void finishMatch_whenUnknownId_throws() {
+        assertThatThrownBy(() -> scoreboard.finishMatch(42L))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("42");
+    }
+
+    @Test
+    void finishMatch_whenIdNull_throws() {
+        assertThatThrownBy(() -> scoreboard.finishMatch(null))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void finishMatch_whenAlreadyFinished_throws() {
+        Long id = scoreboard.startMatch("Mexico", "Canada");
+        scoreboard.finishMatch(id);
+
+        assertThatThrownBy(() -> scoreboard.finishMatch(id))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining(String.valueOf(id));
+    }
+
     private static List<Future<Long>> runAtOnce(List<Callable<Long>> tasks) throws Exception {
         CountDownLatch start = new CountDownLatch(1);
         ExecutorService executor = Executors.newFixedThreadPool(tasks.size());
