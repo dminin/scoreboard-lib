@@ -344,6 +344,11 @@ class InMemoryScoreboardTest {
         assertThat(scoreboard.findMatch(id)).isEmpty();
     }
 
+    @Test
+    void getSummary_whenNoMatches_returnsEmptyList() {
+        assertThat(scoreboard.getSummary()).isEmpty();
+    }
+
     private static List<Future<Long>> runAtOnce(List<Callable<Long>> tasks) throws Exception {
         CountDownLatch start = new CountDownLatch(1);
         ExecutorService executor = Executors.newFixedThreadPool(tasks.size());

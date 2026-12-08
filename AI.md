@@ -204,3 +204,4 @@ AI was used as a pair programmer: to read the requirements, plan the work, make 
 **Notes from the implementation:**
 
 - Slice 0 (score limit): `requireScore` also rejects a score more than `MAX_SCORE` (99). The check runs before the lock, so a bad call never changes the match.
+- Slice 1 (empty summary): `getSummary` returns `Stream.toList()` of the values, made under the lock. The empty list comes first, so the API exists before the order rules.

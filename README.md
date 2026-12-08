@@ -4,7 +4,7 @@ A simple in-memory Java library that shows the matches that are in progress and 
 
 ## Status
 
-In progress. Done: start a match, update the score, finish a match. The summary comes in a later commit.
+In progress. Done: start a match, update the score, finish a match. The summary is in progress.
 
 ## Usage
 
@@ -31,6 +31,7 @@ Scoreboard scoreboard = new InMemoryScoreboard();
 Long id = scoreboard.startMatch("Mexico", "Canada");
 Optional<Match> match = scoreboard.findMatch(id); // Mexico 0 - Canada 0
 scoreboard.updateScore(id, 2, 1);                 // Mexico 2 - Canada 1
+List<Match> summary = scoreboard.getSummary();    // [Mexico 2 - Canada 1]
 scoreboard.finishMatch(id);                       // the match is removed
 ```
 
@@ -118,6 +119,7 @@ public class ScoreboardConfig {
 | `IllegalArgumentException` for bad input, `IllegalStateException` for a conflict with the current state | Standard JDK exceptions. Callers can tell a wrong call from a busy team. No custom exceptions. |
 | `void updateScore(Long matchId, int homeScore, int awayScore)` | Callers read the new state with `findMatch`. `int` scores cannot be null. |
 | `void finishMatch(Long matchId)` | The caller does not need the final score now. It can read it with `findMatch` before the finish. |
+| `List<Match> getSummary()` returns a snapshot made under the lock (`Stream.toList()`) | Nobody can change the list, and later updates do not change a list that a caller already has. The `Match` records in it cannot change. |
 | `updateScore` puts a new `Match` record under the lock | `Match` stays a plain immutable record without extra methods. Readers never see a half-updated match. |
 | `Instant.now()`, no injected `Clock` | Simple API. The tests check that `startedAt` is between two `Instant.now()` calls. |
 

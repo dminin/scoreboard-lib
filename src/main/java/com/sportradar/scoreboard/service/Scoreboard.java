@@ -1,6 +1,7 @@
 package com.sportradar.scoreboard.service;
 
 import com.sportradar.scoreboard.model.Match;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -58,4 +59,13 @@ public interface Scoreboard {
      *                                  (also when the match is already finished)
      */
     void finishMatch(Long matchId);
+
+    /**
+     * Returns the matches in progress.
+     *
+     * <p>The list is a snapshot: nobody can change it, and later calls do not change it.
+     *
+     * @return the matches in progress, or an empty list when there are none
+     */
+    List<Match> getSummary();
 }
