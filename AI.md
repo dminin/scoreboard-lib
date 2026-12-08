@@ -177,3 +177,4 @@ AI was used as a pair programmer: to read the requirements, plan the work, make 
 - Slice 3 (update after finish fails): the test passed on its first run, because slice 1 removes the match and `updateScore` already rejects an unknown id. It stays as a guard against a later change that keeps finished matches in the same map.
 - Slice 4 (teams are free after finish): under the same lock, `finishMatch` removes the team keys of the removed match from `activeTeamKeys`.
 - Slice 5 (ids are not reused): the test passed on its first run, because `lastId` only counts up. The test pins this rule.
+- Slice 6 (concurrent finish of the same match): 50 threads finish one match at the same time. Exactly one thread succeeds, and the other 49 get `IllegalArgumentException`. The test passed on its first run, because remove and the check run under the one lock.

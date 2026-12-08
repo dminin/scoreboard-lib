@@ -297,6 +297,27 @@ class InMemoryScoreboardTest {
         assertThat(second).isNotEqualTo(first);
     }
 
+    @Test
+    void finishMatch_concurrentFinishOfSameMatch_exactlyOneSucceeds() throws Exception {
+        int threads = 50;
+        Long id = scoreboard.startMatch("Mexico", "Canada");
+        List<Callable<Long>> tasks = IntStream.range(0, threads)
+                .<Callable<Long>>mapToObj(i -> () -> {
+                    scoreboard.finishMatch(id);
+                    return id;
+                })
+                .toList();
+
+        List<Future<Long>> futures = runAtOnce(tasks);
+
+        assertThat(futures).filteredOn(f -> f.state() == Future.State.SUCCESS).hasSize(1);
+        assertThat(futures).filteredOn(f -> f.state() == Future.State.FAILED)
+                .hasSize(threads - 1)
+                .allSatisfy(f -> assertThat(f.exceptionNow())
+                        .isInstanceOf(IllegalArgumentException.class));
+        assertThat(scoreboard.findMatch(id)).isEmpty();
+    }
+
     private static List<Future<Long>> runAtOnce(List<Callable<Long>> tasks) throws Exception {
         CountDownLatch start = new CountDownLatch(1);
         ExecutorService executor = Executors.newFixedThreadPool(tasks.size());
