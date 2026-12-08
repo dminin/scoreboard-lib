@@ -6,6 +6,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.sportradar.scoreboard.model.Match;
 import java.time.Instant;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class InMemoryScoreboardTest {
 
@@ -48,6 +51,22 @@ class InMemoryScoreboardTest {
     @Test
     void findMatch_nullId_throws() {
         assertThatThrownBy(() -> scoreboard.findMatch(null))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {"   ", "\t"})
+    void startMatch_whenHomeTeamNullOrBlank_throws(String homeTeam) {
+        assertThatThrownBy(() -> scoreboard.startMatch(homeTeam, "Canada"))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {"   ", "\t"})
+    void startMatch_whenAwayTeamNullOrBlank_throws(String awayTeam) {
+        assertThatThrownBy(() -> scoreboard.startMatch("Mexico", awayTeam))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 }

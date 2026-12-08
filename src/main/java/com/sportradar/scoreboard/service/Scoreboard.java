@@ -14,6 +14,7 @@ public interface Scoreboard {
      * @param homeTeam name of the home team
      * @param awayTeam name of the away team
      * @return the id of the new match
+     * @throws IllegalArgumentException when a team name is null or blank
      */
     Long startMatch(String homeTeam, String awayTeam);
 

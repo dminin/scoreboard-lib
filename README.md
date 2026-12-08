@@ -47,6 +47,7 @@ Optional<Match> match = scoreboard.findMatch(id); // Mexico 0 - Canada 0
 
 - A match id is a `Long`. Ids start at 1 and increase by 1 for each new match.
 - `startedAt` is the `Instant` when `startMatch` runs (`Instant.now()`).
+- A team name that is null or blank (only whitespace) is invalid. `startMatch` throws `IllegalArgumentException`.
 - The summary (later feature) puts the most recently started match first by `startedAt`. When two matches have the same `startedAt`, the match with the higher id comes first.
 
 ## Design decisions

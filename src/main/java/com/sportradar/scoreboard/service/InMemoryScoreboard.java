@@ -17,6 +17,8 @@ public final class InMemoryScoreboard implements Scoreboard {
 
     @Override
     public Long startMatch(String homeTeam, String awayTeam) {
+        requireName(homeTeam, "Home team");
+        requireName(awayTeam, "Away team");
         synchronized (lock) {
             Long id = ++lastId;
             matches.put(id, new Match(id, homeTeam, awayTeam, 0, 0, Instant.now()));
@@ -31,6 +33,12 @@ public final class InMemoryScoreboard implements Scoreboard {
         }
         synchronized (lock) {
             return Optional.ofNullable(matches.get(id));
+        }
+    }
+
+    private static void requireName(String name, String label) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException(label + " must not be null or blank");
         }
     }
 }
