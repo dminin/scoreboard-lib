@@ -209,3 +209,18 @@ AI was used as a pair programmer: to read the requirements, plan the work, make 
 - Slice 3 (tie-break): `thenComparing(Match::id, reverseOrder())`. Without it, the matches with equal totals came in ascending id order, so the test failed first.
 - Slice 4 (spec example): a test with the 5 matches from the requirements. It passed on the first run, because slices 2 and 3 already gave the order. It is a guard test for the worked example.
 - Slice 5 (snapshot): tests that a change to the list throws, and that a later `updateScore` or `finishMatch` does not change an old list. They passed on the first run, because `Stream.toList()` and the immutable `Match` record already give this behavior.
+
+### 12. Clean-up: `var` and redundant code
+
+**Prompt:**
+
+> use var and update AGENTS.md; drop BuildSmokeTest and all other unused or redundant code
+
+**Clarifications that the agent asked, and the answers:**
+
+| Question | Answer |
+|----------|--------|
+| Remove `findMatch` now that `getSummary` exists? | No; a lookup by id is useful for callers and keeps the tests simple |
+| Remove the JPA, repository, and pagination rules from `AGENTS.md`? | Yes; this library has no database, repositories, or controllers |
+
+**Result:** one commit. Local variables in the code and the tests use `var`; `startMatch` keeps `Long id`, because `var` would give `long`. `BuildSmokeTest` is deleted, because the feature tests already prove the build. The unused `ExecutorService` import is removed. `AGENTS.md` has a new `var` rule and no longer has the 3 database rules.

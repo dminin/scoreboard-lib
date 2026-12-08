@@ -29,10 +29,10 @@ public final class InMemoryScoreboard implements Scoreboard {
     public Long startMatch(String homeTeam, String awayTeam) {
         requireName(homeTeam, "Home team");
         requireName(awayTeam, "Away team");
-        String home = normalize(homeTeam);
-        String away = normalize(awayTeam);
-        String homeKey = key(home);
-        String awayKey = key(away);
+        var home = normalize(homeTeam);
+        var away = normalize(awayTeam);
+        var homeKey = key(home);
+        var awayKey = key(away);
         if (homeKey.equals(awayKey)) {
             throw new IllegalArgumentException("A team cannot play against itself: " + home);
         }
@@ -67,7 +67,7 @@ public final class InMemoryScoreboard implements Scoreboard {
         requireScore(homeScore, "Home score");
         requireScore(awayScore, "Away score");
         synchronized (lock) {
-            Match match = matches.get(matchId);
+            var match = matches.get(matchId);
             if (match == null) {
                 throw new IllegalArgumentException("No match in progress with id " + matchId);
             }
@@ -80,7 +80,7 @@ public final class InMemoryScoreboard implements Scoreboard {
     public void finishMatch(Long matchId) {
         requireId(matchId);
         synchronized (lock) {
-            Match match = matches.remove(matchId);
+            var match = matches.remove(matchId);
             if (match == null) {
                 throw new IllegalArgumentException("No match in progress with id " + matchId);
             }

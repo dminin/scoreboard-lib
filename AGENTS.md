@@ -27,14 +27,12 @@ This file provides guidance to AI Coding Agent when working with code in this re
 ### Dependencies and Patterns
 - Do NOT introduce new dependencies unless absolutely necessary or explicitly requested. Use what is already in the project.
 - Before suggesting a new approach, study and follow existing patterns in the codebase.
-- Use derived JPA queries whenever possible; avoid native queries unless truly required.
-- Do not inject repositories into controllers; always go through the service layer.
-- Use pagination for database queries. Avoid N+1 queries. Avoid complex queries with multiple joins.
 
 ## Code Style & Diffs
 
 - **Minimal Diffs**: Do not reformat unrelated code. Changes must be PR-sized and coherent.
 - **Comments**: Do NOT write, expand, or reword comments or Javadoc; they are the developer's responsibility. If you think one is warranted, raise it in your response instead of adding it. Preserve existing comments unless the code they describe changes.
+- **Use `var`**: Use `var` for local variables. Keep an explicit type only when `var` would change the type (for example a primitive where a boxed type is necessary).
 - **No `package-info.java`**: Do not add `package-info.java` files. The checks do not require them, and they add no value to this library.
 
 ## Testing (TDD)
