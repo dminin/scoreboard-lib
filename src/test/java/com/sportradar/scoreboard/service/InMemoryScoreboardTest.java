@@ -459,6 +459,30 @@ class InMemoryScoreboardTest {
                 .containsExactly(germany, mexico, spain);
     }
 
+    @Test
+    void getFinishedMatches_whenListChanged_throws() {
+        scoreboard.finishMatch(scoreboard.startMatch("Mexico", "Canada"));
+
+        var finished = scoreboard.getFinishedMatches();
+
+        assertThatThrownBy(() -> finished.remove(0))
+                .isInstanceOf(UnsupportedOperationException.class);
+        assertThatThrownBy(finished::clear)
+                .isInstanceOf(UnsupportedOperationException.class);
+    }
+
+    @Test
+    void getFinishedMatches_afterLaterFinish_keepsOldSnapshot() {
+        var mexico = scoreboard.startMatch("Mexico", "Canada");
+        var spain = scoreboard.startMatch("Spain", "Brazil");
+        scoreboard.finishMatch(mexico);
+        var finished = scoreboard.getFinishedMatches();
+
+        scoreboard.finishMatch(spain);
+
+        assertThat(finished).extracting(Match::id).containsExactly(mexico);
+    }
+
     private static List<Future<Long>> runAtOnce(List<Callable<Long>> tasks) throws Exception {
         var start = new CountDownLatch(1);
         var executor = Executors.newFixedThreadPool(tasks.size());
