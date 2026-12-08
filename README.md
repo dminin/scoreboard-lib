@@ -135,4 +135,6 @@ public class ScoreboardConfig {
 
 ## Extra feature
 
-_To be selected and documented in a separate commit._
+**History of finished matches:** `getFinishedMatches()` returns the matches that are finished, with their final scores. `finishMatch` drops this data from the live scoreboard, and a sports data company needs final results.
+
+- An empty history gives an empty list.

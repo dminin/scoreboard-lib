@@ -99,6 +99,11 @@ public final class InMemoryScoreboard implements Scoreboard {
         }
     }
 
+    @Override
+    public List<Match> getFinishedMatches() {
+        return List.of();
+    }
+
     private static int totalScore(Match match) {
         return match.homeScore() + match.awayScore();
     }

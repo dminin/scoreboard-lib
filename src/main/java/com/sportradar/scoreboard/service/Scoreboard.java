@@ -69,4 +69,14 @@ public interface Scoreboard {
      * @return the matches in progress, or an empty list when there are none
      */
     List<Match> getSummary();
+
+    /**
+     * Returns the finished matches with their final scores, the most recently finished match
+     * first.
+     *
+     * <p>The list is a snapshot: nobody can change it, and later calls do not change it.
+     *
+     * @return the finished matches, or an empty list when no match is finished
+     */
+    List<Match> getFinishedMatches();
 }

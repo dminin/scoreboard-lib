@@ -224,3 +224,24 @@ AI was used as a pair programmer: to read the requirements, plan the work, make 
 | Remove the JPA, repository, and pagination rules from `AGENTS.md`? | Yes; this library has no database, repositories, or controllers |
 
 **Result:** one commit. Local variables in the code and the tests use `var`; `startMatch` keeps `Long id`, because `var` would give `long`. `BuildSmokeTest` is deleted, because the feature tests already prove the build. The unused `ExecutorService` import is removed. `AGENTS.md` has a new `var` rule and no longer has the 3 database rules.
+
+### 13. Extra feature: history of finished matches
+
+**Prompt:**
+
+> /grill-me prepare a plan for a feature: "Get a history of finished matches". getFinishedMatches() returns the matches that were finished, with their final scores. finishMatch() moves the match into the history; the most recently finished match comes first (insertion order, no clock); it returns an unmodifiable snapshot like getSummary(); the rest of the behavior does not change.
+
+**Clarifications that the agent asked, and the answers:**
+
+| Question | Answer |
+|----------|--------|
+| Return type? | `List<Match>`; reuse the existing record, no `finishedAt` |
+| Does `findMatch` also find finished matches? | First answer: yes. The agent pushed back: `Match` has no status, so a caller cannot tell a finished match from one in progress, and `findMatch` would succeed while `updateScore` fails. Final answer: no, `findMatch` stays "in progress only" |
+| Bounded history? | No; unbounded, with the memory growth as a documented trade-off |
+| A concurrency test? | Yes; many threads finish many matches at the same time, and the history has all of them, with no duplicates |
+
+**Result:** one commit for each TDD slice. Each commit has the test, the code, and the documentation.
+
+**Notes from the implementation:**
+
+- Slice 1 (empty history): `getFinishedMatches` is on the interface and returns an empty list.

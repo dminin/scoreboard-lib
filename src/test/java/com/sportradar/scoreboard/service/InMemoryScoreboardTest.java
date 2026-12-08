@@ -424,6 +424,13 @@ class InMemoryScoreboardTest {
                 .containsExactly(tuple("Spain", 0, 0), tuple("Mexico", 0, 0));
     }
 
+    @Test
+    void getFinishedMatches_whenNoMatchFinished_returnsEmptyList() {
+        scoreboard.startMatch("Mexico", "Canada");
+
+        assertThat(scoreboard.getFinishedMatches()).isEmpty();
+    }
+
     private static List<Future<Long>> runAtOnce(List<Callable<Long>> tasks) throws Exception {
         var start = new CountDownLatch(1);
         var executor = Executors.newFixedThreadPool(tasks.size());
