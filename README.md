@@ -4,7 +4,15 @@ A simple in-memory Java library that shows the matches that are in progress and 
 
 ## Status
 
-Bootstrap only. The build, test setup, and documentation skeleton are ready. The scoreboard operations come in later commits.
+In progress. Done: start a match. Update score, finish match, and summary come in later commits.
+
+## Usage
+
+```java
+Scoreboard scoreboard = new InMemoryScoreboard();
+Long id = scoreboard.startMatch("Mexico", "Canada");
+Optional<Match> match = scoreboard.findMatch(id); // Mexico 0 - Canada 0
+```
 
 ## Requirements
 
@@ -21,8 +29,9 @@ Bootstrap only. The build, test setup, and documentation skeleton are ready. The
 
 | Path | Content |
 |------|---------|
-| `src/main/java/com/sportradar/scoreboard` | Library code |
-| `src/test/java/com/sportradar/scoreboard` | Unit tests |
+| `src/main/java/com/sportradar/scoreboard/model` | Domain model: `Match` |
+| `src/main/java/com/sportradar/scoreboard/service` | `Scoreboard` interface and its `InMemoryScoreboard` implementation |
+| `src/test/java/com/sportradar/scoreboard` | Unit tests (same packages as the code) |
 | `.github/workflows/ci.yml` | GitHub Actions job: `./mvnw verify` (compile, Checkstyle, tests) on Java 21 for each push to `main` and each pull request |
 | `AI.md` | How AI was used to make this library |
 
@@ -36,7 +45,9 @@ Bootstrap only. The build, test setup, and documentation skeleton are ready. The
 
 ## Assumptions
 
-_To be documented with the implementation._
+- A match id is a `Long`. Ids start at 1 and increase by 1 for each new match.
+- `startedAt` is the `Instant` when `startMatch` runs (`Instant.now()`).
+- The summary (later feature) puts the most recently started match first by `startedAt`. When two matches have the same `startedAt`, the match with the higher id comes first.
 
 ## Design decisions
 
@@ -48,10 +59,18 @@ _To be documented with the implementation._
 | Checkstyle with Google Java Style | One known style standard, checked at the `validate` phase. Violations of warning level or higher fail the build. Config: `src/main/resources/checkstyle/checkstyle.xml` (from Checkstyle 14.5.0 `google_checks.xml`, with 4-space indentation instead of 2). |
 | TDD in vertical slices, one commit per slice | Each behavior starts as a failing test at the public API. The test and the code go in one commit, so every commit builds and CI stays green. Trade-off: the red step is not visible as its own commit. |
 | No runtime dependencies | The library is small. Fewer dependencies make it easier to use. |
+| `Scoreboard` interface + `InMemoryScoreboard` | Callers depend on the contract. Another storage can replace the in-memory one. Method JavaDoc is on the interface only. |
+| Packages `model` and `service` | The data (`Match`) is apart from the operations (`Scoreboard`). |
+| `startMatch` returns the `Long` id | A small API. Later operations (update score, finish) find the match by its id. |
+| `Match` is an immutable record | Callers get a snapshot. They cannot change the scoreboard state through it. |
+| `findMatch(Long id)` returns `Optional<Match>` | Tests and callers can read one match through the public API. |
+| One private lock around each public operation | Many threads can start matches at the same time. A plain `HashMap` and a `long` id counter under one lock are simple and correct. The plan said `AtomicLong`, but under the lock a plain `long` is sufficient. |
+| `Instant.now()`, no injected `Clock` | Simple API. The tests check that `startedAt` is between two `Instant.now()` calls. |
 
 ## Trade-offs
 
-_To be documented with the implementation._
+- One lock for all operations: simple and safe, but threads wait for each other. This is acceptable for the size of a live scoreboard.
+- No injected `Clock`: tests cannot set an exact `startedAt`. They check a time window. Equal `startedAt` values are possible, so the id breaks ties.
 
 ## Extra feature
 

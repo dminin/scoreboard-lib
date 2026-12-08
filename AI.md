@@ -8,12 +8,13 @@ AI was used as a pair programmer: to read the requirements, plan the work, make 
 
 | Tool | Use |
 |------|-----|
-| GitHub Copilot CLI (Claude Opus 5.5) | Planning, project bootstrap, documentation |
+| GitHub Copilot CLI (Claude Opus 5.5) | Planning, project bootstrap, test-first implementation, documentation |
 
 ## Artifacts that guided the work
 
 - `ODDS and Data - JAVA Coding Task.pdf` - the task requirements (not in the repository).
 - A short implementation plan made by the agent in plan mode, before each step.
+- The "Start a new match" plan (session `plan.md`, not in the repository): the decisions from the grilling interview (section 7) and 8 TDD slices.
 
 ## Prompt history
 
@@ -83,3 +84,33 @@ AI was used as a pair programmer: to read the requirements, plan the work, make 
 | Which test naming convention? | `methodUnderTest_condition_expectedResult` |
 
 **Result:** new "Testing (TDD)" section in `AGENTS.md`. TDD row in the README design decisions.
+
+### 7. Feature: start a new match
+
+**Prompt:**
+
+> /grill-me prepare a plan for a feature: "Start a new match". Use Long as match identifier. Add Instant startedAt to track match start time. The Scoreboard should be thread-safe as multiple threads might create matches at the same time. The matches will be stored in the memory. Limitations: one team can't play in two matches at the same time.
+
+**Context:** the agent interviewed the user (grilling skill), one question at a time, then wrote a plan with 8 TDD slices.
+
+**Clarifications that the agent asked, and the answers:**
+
+| Question | Answer |
+|----------|--------|
+| What does `startMatch` return? | The `Long` match id |
+| How to make the id? | A sequence that starts at 1 |
+| Where does `startedAt` come from? | `Instant.now()`; tests do not check an exact value |
+| Summary tie-breaker for equal `startedAt`? | Higher id first |
+| How to make the scoreboard thread-safe? | One private lock around each public operation |
+| How to validate team names? | Reject null or blank (`IllegalArgumentException`); trim; compare case-insensitively |
+| Which form of the name to store? | Trimmed, words with a capital first letter; words that are all upper case stay as given (`USA`) |
+| Whitespace and punctuation in names? | Collapse inner whitespace to one space; hyphens and apostrophes are not word breaks |
+| Which exceptions? | `IllegalArgumentException` for invalid input (also the same team on both sides); `IllegalStateException` when a team already plays |
+| Which read API for tests? | Public record `Match` and `Optional<Match> findMatch(Long id)` |
+| How to test thread safety? | `ExecutorService` + `CountDownLatch`: distinct teams all stored; same team only one success |
+| `findMatch(null)`? | `IllegalArgumentException`; unknown id gives `Optional.empty()` |
+| JavaDoc rule vs Checkstyle (public types need JavaDoc)? | 1-line type JavaDoc on each public type; method JavaDoc only on interface methods |
+
+**Plan feedback from the user:** `Scoreboard` is an interface with a first implementation `InMemoryScoreboard`. JavaDoc only for interface methods. `Scoreboard` and `InMemoryScoreboard` go in package `service`, `Match` in package `model`.
+
+**Result:** one commit for each TDD slice. Each commit has the test, the code, and the documentation.
