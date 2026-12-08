@@ -40,6 +40,19 @@ class InMemoryScoreboardLoggingTest {
                         "Match " + id + " score updated: Mexico 0 - Canada 5 (was 0 - 2)"));
     }
 
+    @Test
+    void finishMatch_withMatchInProgress_logsFinalScoreAtDebug() {
+        var id = scoreboard.startMatch("Mexico", "Canada");
+        scoreboard.updateScore(id, 0, 5);
+        RecordingLoggerFinder.RECORDS.clear();
+
+        scoreboard.finishMatch(id);
+
+        assertThat(records()).extracting(LogRecord::level, LogRecord::message)
+                .containsExactly(
+                        tuple(Level.DEBUG, "Match " + id + " finished: Mexico 0 - Canada 5"));
+    }
+
     private static List<LogRecord> records() {
         return RecordingLoggerFinder.RECORDS.stream()
                 .filter(r -> r.logger().equals(InMemoryScoreboard.class.getName()))

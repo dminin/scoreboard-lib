@@ -93,8 +93,9 @@ public final class InMemoryScoreboard implements Scoreboard {
     @Override
     public void finishMatch(Long matchId) {
         requireId(matchId);
+        Match match;
         synchronized (lock) {
-            var match = matches.remove(matchId);
+            match = matches.remove(matchId);
             if (match == null) {
                 throw new IllegalArgumentException("No match in progress with id " + matchId);
             }
@@ -102,6 +103,7 @@ public final class InMemoryScoreboard implements Scoreboard {
             activeTeamKeys.remove(key(match.awayTeam()));
             finishedMatches.addFirst(match);
         }
+        LOGGER.log(Level.DEBUG, () -> "Match " + matchId + " finished: " + describe(match));
     }
 
     @Override

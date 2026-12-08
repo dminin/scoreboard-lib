@@ -56,6 +56,7 @@ The library logs with `System.Logger` from the JDK, so it has no logging depende
 ```text
 Match 1 started: Mexico 0 - Canada 0
 Match 1 score updated: Mexico 0 - Canada 5 (was 0 - 0)
+Match 1 finished: Mexico 0 - Canada 5
 ```
 
 It logs nothing at `INFO` or higher and it does not log errors, because it throws an exception and the caller decides what to log. To see the logs in an SLF4J application, add the `org.slf4j:slf4j-jdk-platform-logging` bridge and set the level of the `com.sportradar.scoreboard` logger to `DEBUG`.

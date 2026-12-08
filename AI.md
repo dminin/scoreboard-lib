@@ -275,3 +275,4 @@ AI was used as a pair programmer: to read the requirements, plan the work, make 
 
 - Slice 1 (start): `RecordingLoggerFinder` and its services file are in `src/test`. The test failed because no record was found. `startMatch` keeps the new `Match` in a local variable and logs after the lock. Checkstyle found one test line over 100 characters, and the agent wrapped it.
 - Slice 2 (update): the test failed because no record was found. `updateScore` keeps the previous and the updated `Match` in local variables and logs after the lock, with the previous score in "(was h - a)".
+- Slice 3 (finish): the test failed because no record was found. `finishMatch` keeps the removed `Match` in a local variable and logs the final score after the lock.
