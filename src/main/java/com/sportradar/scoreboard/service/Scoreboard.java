@@ -22,6 +22,7 @@ public interface Scoreboard {
      *
      * @param id id of the match
      * @return the match, or an empty {@link Optional} when no match has this id
+     * @throws IllegalArgumentException when {@code id} is null
      */
     Optional<Match> findMatch(Long id);
 }

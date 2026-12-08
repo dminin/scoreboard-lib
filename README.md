@@ -63,7 +63,7 @@ Optional<Match> match = scoreboard.findMatch(id); // Mexico 0 - Canada 0
 | Packages `model` and `service` | The data (`Match`) is apart from the operations (`Scoreboard`). |
 | `startMatch` returns the `Long` id | A small API. Later operations (update score, finish) find the match by its id. |
 | `Match` is an immutable record | Callers get a snapshot. They cannot change the scoreboard state through it. |
-| `findMatch(Long id)` returns `Optional<Match>` | Tests and callers can read one match through the public API. |
+| `findMatch(Long id)` returns `Optional<Match>` | Tests and callers can read one match through the public API. An unknown id gives an empty `Optional`. A null id is a caller error, so it throws `IllegalArgumentException`. |
 | One private lock around each public operation | Many threads can start matches at the same time. A plain `HashMap` and a `long` id counter under one lock are simple and correct. The plan said `AtomicLong`, but under the lock a plain `long` is sufficient. |
 | `Instant.now()`, no injected `Clock` | Simple API. The tests check that `startedAt` is between two `Instant.now()` calls. |
 

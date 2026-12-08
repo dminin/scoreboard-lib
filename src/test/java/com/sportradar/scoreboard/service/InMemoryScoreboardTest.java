@@ -1,6 +1,7 @@
 package com.sportradar.scoreboard.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.sportradar.scoreboard.model.Match;
 import java.time.Instant;

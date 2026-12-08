@@ -26,6 +26,9 @@ public final class InMemoryScoreboard implements Scoreboard {
 
     @Override
     public Optional<Match> findMatch(Long id) {
+        if (id == null) {
+            throw new IllegalArgumentException("Match id must not be null");
+        }
         synchronized (lock) {
             return Optional.ofNullable(matches.get(id));
         }
