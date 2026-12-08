@@ -21,6 +21,7 @@ public interface Scoreboard {
      * @return the id of the new match
      * @throws IllegalArgumentException when a team name is null or blank, or when both names are
      *     the same team (the compare ignores case)
+     * @throws IllegalStateException when one of the teams already plays in a match in progress
      */
     Long startMatch(String homeTeam, String awayTeam);
 

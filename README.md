@@ -50,6 +50,7 @@ Optional<Match> match = scoreboard.findMatch(id); // Mexico 0 - Canada 0
 - A team name that is null or blank (only whitespace) is invalid. `startMatch` throws `IllegalArgumentException`.
 - Team names are stored in one form: trimmed, inner whitespace changed to one space, each word with an upper-case first letter and lower-case other letters (`  mexico ` becomes `Mexico`). A word that is all upper case stays as given (`USA`). Hyphens and apostrophes do not start a new word (`Guinea-bissau`, `Côte D'ivoire`).
 - Two names are the same team when their normalized forms are equal, ignoring case (`Spain` and ` SPAIN `). A match with the same team on both sides is invalid. `startMatch` throws `IllegalArgumentException`.
+- A team cannot play in two matches at the same time. When the home or the away team already plays in a match in progress, `startMatch` throws `IllegalStateException` and the scoreboard does not change.
 - The summary (later feature) puts the most recently started match first by `startedAt`. When two matches have the same `startedAt`, the match with the higher id comes first.
 
 ## Design decisions
@@ -68,6 +69,8 @@ Optional<Match> match = scoreboard.findMatch(id); // Mexico 0 - Canada 0
 | `Match` is an immutable record | Callers get a snapshot. They cannot change the scoreboard state through it. |
 | `findMatch(Long id)` returns `Optional<Match>` | Tests and callers can read one match through the public API. An unknown id gives an empty `Optional`. A null id is a caller error, so it throws `IllegalArgumentException`. |
 | One private lock around each public operation | Many threads can start matches at the same time. A plain `HashMap` and a `long` id counter under one lock are simple and correct. The plan said `AtomicLong`, but under the lock a plain `long` is sufficient. |
+| A `Set` of active team keys (normalized name in lower case) | The check "team already plays" is one lookup. The check and the insert run under the same lock, so two threads cannot start two matches with the same team. |
+| `IllegalArgumentException` for bad input, `IllegalStateException` for a conflict with the current state | Standard JDK exceptions. Callers can tell a wrong call from a busy team. No custom exceptions. |
 | `Instant.now()`, no injected `Clock` | Simple API. The tests check that `startedAt` is between two `Instant.now()` calls. |
 
 ## Trade-offs

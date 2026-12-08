@@ -100,4 +100,22 @@ class InMemoryScoreboardTest {
                 .isInstanceOf(IllegalArgumentException.class);
         assertThat(scoreboard.findMatch(1L)).isEmpty();
     }
+
+    @ParameterizedTest
+    @CsvSource({
+        "' mexico ', Brazil",
+        "Brazil, MEXICO",
+        "' canada', Brazil",
+        "Brazil, canada"
+    })
+    void startMatch_whenTeamAlreadyPlaying_throws(String homeTeam, String awayTeam) {
+        Long first = scoreboard.startMatch("Mexico", "Canada");
+        Match original = scoreboard.findMatch(first).orElseThrow();
+
+        assertThatThrownBy(() -> scoreboard.startMatch(homeTeam, awayTeam))
+                .isInstanceOf(IllegalStateException.class);
+
+        assertThat(scoreboard.findMatch(first)).contains(original);
+        assertThat(scoreboard.startMatch("Spain", "Brazil")).isEqualTo(2L);
+    }
 }

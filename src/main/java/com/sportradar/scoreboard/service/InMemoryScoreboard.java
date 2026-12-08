@@ -4,9 +4,11 @@ import com.sportradar.scoreboard.model.Match;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -16,6 +18,7 @@ public final class InMemoryScoreboard implements Scoreboard {
 
     private final Object lock = new Object();
     private final Map<Long, Match> matches = new HashMap<>();
+    private final Set<String> activeTeamKeys = new HashSet<>();
     private long lastId;
 
     @Override
@@ -24,13 +27,25 @@ public final class InMemoryScoreboard implements Scoreboard {
         requireName(awayTeam, "Away team");
         String home = normalize(homeTeam);
         String away = normalize(awayTeam);
-        if (key(home).equals(key(away))) {
+        String homeKey = key(home);
+        String awayKey = key(away);
+        if (homeKey.equals(awayKey)) {
             throw new IllegalArgumentException("A team cannot play against itself: " + home);
         }
         synchronized (lock) {
+            requireNotPlaying(homeKey, home);
+            requireNotPlaying(awayKey, away);
             Long id = ++lastId;
             matches.put(id, new Match(id, home, away, 0, 0, Instant.now()));
+            activeTeamKeys.add(homeKey);
+            activeTeamKeys.add(awayKey);
             return id;
+        }
+    }
+
+    private void requireNotPlaying(String teamKey, String team) {
+        if (activeTeamKeys.contains(teamKey)) {
+            throw new IllegalStateException(team + " is already playing in another match");
         }
     }
 
