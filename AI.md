@@ -277,3 +277,18 @@ AI was used as a pair programmer: to read the requirements, plan the work, make 
 - Slice 2 (update): the test failed because no record was found. `updateScore` keeps the previous and the updated `Match` in local variables and logs after the lock, with the previous score in "(was h - a)".
 - Slice 3 (finish): the test failed because no record was found. `finishMatch` keeps the removed `Match` in a local variable and logs the final score after the lock.
 - Slice 4 (guards): tests show that failed calls (a team that already plays, a negative score, an unknown or finished id, a second finish) log nothing, and that a valid flow gives only DEBUG records. These tests passed at once, because the log calls come after the validation. The first run failed only because the test expected the wrong exception type for a team that already plays.
+
+### 15. Code coverage with JaCoCo
+
+**Prompt:**
+
+> add code coverage with the JaCoCo Maven plugin. Check the latest version on Maven Central and put it in a property, the same way as the other plugin versions in our pom. `./mvnw verify` runs the tests with the JaCoCo agent, writes the HTML report to target/site/jacoco/, and fails when branch coverage of the library is below 90%. CI uploads target/site/jacoco/ as a build artifact. The jar does not change. Coverage is a build-only tool.
+
+**Notes from the implementation:**
+
+- The agent read the latest version from `maven-metadata.xml` on Maven Central: 0.8.16. It is in the property `jacoco-maven-plugin.version`.
+- Executions: `prepare-agent` (sets the Surefire `argLine`), then `report` and `check` at `verify`. `report` comes first, so the HTML report exists also when `check` fails.
+- The rule is on the `BUNDLE` with the `BRANCH` counter and a minimum `COVEREDRATIO` of 0.90. The current branch coverage is 100% (20 of 20 branches).
+- The agent compared the list of jar entries before and after the change. The lists are the same.
+- A temporary limit that cannot be met made `verify` fail, and the report was still written. The agent then set the limit back to 0.90.
+- CI uploads `target/site/jacoco/` as the `jacoco-report` artifact with `actions/upload-artifact@v7` (latest release v7.0.2) and `if: always()`, so a failed coverage check still gives a report.

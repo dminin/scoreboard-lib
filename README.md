@@ -72,6 +72,8 @@ It logs nothing at `INFO` or higher and it does not log errors, because it throw
 ./mvnw verify
 ```
 
+`verify` also measures code coverage with JaCoCo. The HTML report is in `target/site/jacoco/index.html`. The build fails when the branch coverage of the library is less than 90%. CI uploads the report as the `jacoco-report` artifact of each run.
+
 ## Project layout
 
 | Path | Content |
@@ -80,7 +82,7 @@ It logs nothing at `INFO` or higher and it does not log errors, because it throw
 | `src/main/java/com/sportradar/scoreboard/service` | `Scoreboard` interface and its `InMemoryScoreboard` implementation |
 | `src/test/java/com/sportradar/scoreboard` | Unit tests (same packages as the code) |
 | `config/checkstyle/checkstyle.xml` | Checkstyle rules (not packaged in the jar) |
-| `.github/workflows/ci.yml` | GitHub Actions job: `./mvnw verify` (compile, Checkstyle, tests) on Java 21 for each push to `main` and each pull request |
+| `.github/workflows/ci.yml` | GitHub Actions job: `./mvnw verify` (compile, Checkstyle, tests, coverage) on Java 21 for each push to `main` and each pull request. It uploads the JaCoCo report as an artifact. |
 | `AI.md` | How AI was used to make this library |
 
 ## Planned scope
@@ -120,6 +122,7 @@ It logs nothing at `INFO` or higher and it does not log errors, because it throw
 | Maven with wrapper | The task requires Maven. The wrapper gives the same Maven version to all reviewers. |
 | JUnit 5 + AssertJ | Standard test stack. AssertJ gives clear assertions for ordered collections. |
 | Checkstyle with Google Java Style | One known style standard, checked at the `validate` phase. Violations of warning level or higher fail the build. Config: `config/checkstyle/checkstyle.xml`, outside `src/main/resources`, so it is not in the jar (from Checkstyle 14.5.0 `google_checks.xml`, with 4-space indentation instead of 2). |
+| JaCoCo, branch coverage of 90% or more, checked at `verify` | Branch coverage shows untested decisions better than line coverage. The agent adds itself to the test JVM only, so the jar does not change. The report runs before the check, so the report is available also when the check fails. CI uploads it with `if: always()`. |
 | TDD in vertical slices, one commit per slice | Each behavior starts as a failing test at the public API. The test and the code go in one commit, so every commit builds and CI stays green. Trade-off: the red step is not visible as its own commit. |
 | No runtime dependencies | The library is small. Fewer dependencies make it easier to use. |
 | `Scoreboard` interface + `InMemoryScoreboard` | Callers depend on the contract. Another storage can replace the in-memory one. Method JavaDoc is on the interface only. |
