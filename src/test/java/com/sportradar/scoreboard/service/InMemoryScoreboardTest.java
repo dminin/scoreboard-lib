@@ -2,6 +2,7 @@ package com.sportradar.scoreboard.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 
 import com.sportradar.scoreboard.model.Match;
 import java.time.Instant;
@@ -376,6 +377,26 @@ class InMemoryScoreboardTest {
 
         assertThat(summary).extracting(Match::homeTeam)
                 .containsExactly("Spain", "Mexico", "Germany");
+    }
+
+    @Test
+    void getSummary_withSpecExample_returnsExpectedOrder() {
+        scoreboard.updateScore(scoreboard.startMatch("Mexico", "Canada"), 0, 5);
+        scoreboard.updateScore(scoreboard.startMatch("Spain", "Brazil"), 10, 2);
+        scoreboard.updateScore(scoreboard.startMatch("Germany", "France"), 2, 2);
+        scoreboard.updateScore(scoreboard.startMatch("Uruguay", "Italy"), 6, 6);
+        scoreboard.updateScore(scoreboard.startMatch("Argentina", "Australia"), 3, 1);
+
+        List<Match> summary = scoreboard.getSummary();
+
+        assertThat(summary)
+                .extracting(Match::homeTeam, Match::homeScore, Match::awayTeam, Match::awayScore)
+                .containsExactly(
+                        tuple("Uruguay", 6, "Italy", 6),
+                        tuple("Spain", 10, "Brazil", 2),
+                        tuple("Mexico", 0, "Canada", 5),
+                        tuple("Argentina", 3, "Australia", 1),
+                        tuple("Germany", 2, "France", 2));
     }
 
     private static List<Future<Long>> runAtOnce(List<Callable<Long>> tasks) throws Exception {

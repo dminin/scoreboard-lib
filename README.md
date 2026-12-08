@@ -4,7 +4,7 @@ A simple in-memory Java library that shows the matches that are in progress and 
 
 ## Status
 
-In progress. Done: start a match, update the score, finish a match. The summary is in progress.
+Done: start a match, update the score, finish a match, get a summary.
 
 ## Usage
 
