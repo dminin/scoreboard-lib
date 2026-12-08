@@ -95,6 +95,7 @@ public class ScoreboardConfig {
 - A finish of an unknown, null, or already finished match id is an error (`IllegalArgumentException`). A second finish is the same error as an unknown id, because the match is no longer in progress.
 - `updateScore` for a finished match is an error, because the match is no longer in progress.
 - When a match finishes, its teams are free again and can start a new match.
+- The id of a finished match is not given to a new match. An old id never points to a different match.
 - The summary (later feature) puts the most recently started match first by `startedAt`. When two matches have the same `startedAt`, the match with the higher id comes first.
 
 ## Design decisions

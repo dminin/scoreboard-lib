@@ -287,6 +287,16 @@ class InMemoryScoreboardTest {
         });
     }
 
+    @Test
+    void startMatch_afterFinish_doesNotReuseId() {
+        Long first = scoreboard.startMatch("Mexico", "Canada");
+        scoreboard.finishMatch(first);
+
+        Long second = scoreboard.startMatch("Spain", "Brazil");
+
+        assertThat(second).isNotEqualTo(first);
+    }
+
     private static List<Future<Long>> runAtOnce(List<Callable<Long>> tasks) throws Exception {
         CountDownLatch start = new CountDownLatch(1);
         ExecutorService executor = Executors.newFixedThreadPool(tasks.size());
