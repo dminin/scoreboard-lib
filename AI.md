@@ -125,3 +125,22 @@ AI was used as a pair programmer: to read the requirements, plan the work, make 
 **Prompts:** drop the `package-info.java` files; move the Checkstyle config out of the jar; add short usage examples (Maven dependency, Java, Spring `@Bean`) to README.
 
 **Result:** no `package-info.java` files (rule in `AGENTS.md`). The Checkstyle config is in `config/checkstyle/checkstyle.xml`. README has a short "Usage" section.
+
+### 9. Feature: update the score
+
+**Prompt:**
+
+> /grill-me prepare a plan for a feature: "Update the score". updateScore(matchId, homeScore, awayScore) takes absolute scores, not +1 goal. A score can go down, for example when VAR cancels a goal. A negative score is an error, and the match stays as it was. An unknown match id is an error too. The teams and the id of the match do not change with an update.
+
+**Clarifications that the agent asked, and the answers:**
+
+| Question | Answer |
+|----------|--------|
+| Which signature? | `void updateScore(Long matchId, int homeScore, int awayScore)`; read the result with `findMatch` |
+| Which exceptions? | `IllegalArgumentException` for a null id, a negative score, and an unknown id |
+| Upper limit for a score? | No limit |
+| `startedAt` and an update with the same score? | `startedAt` does not change; the same score is a valid no-op |
+| How to make the new snapshot? | `new Match(...)` inline in `InMemoryScoreboard` under the lock; no new method on `Match` |
+| Which concurrency test? | N threads update N different matches at the same time; all final scores are correct |
+
+**Result:** one commit for each TDD slice (5 slices). Each commit has the test, the code, and the documentation.

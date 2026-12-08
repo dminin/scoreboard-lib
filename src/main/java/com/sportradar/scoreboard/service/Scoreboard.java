@@ -35,4 +35,16 @@ public interface Scoreboard {
      * @throws IllegalArgumentException when {@code id} is null
      */
     Optional<Match> findMatch(Long id);
+
+    /**
+     * Sets the score of a match that is in progress.
+     *
+     * <p>The scores are absolute values, not goals to add. A score can go down, for example when
+     * a goal is cancelled. The id, the teams and the start time do not change.
+     *
+     * @param matchId id of the match
+     * @param homeScore new score of the home team
+     * @param awayScore new score of the away team
+     */
+    void updateScore(Long matchId, int homeScore, int awayScore);
 }

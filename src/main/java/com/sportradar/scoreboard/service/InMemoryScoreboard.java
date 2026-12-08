@@ -59,6 +59,15 @@ public final class InMemoryScoreboard implements Scoreboard {
         }
     }
 
+    @Override
+    public void updateScore(Long matchId, int homeScore, int awayScore) {
+        synchronized (lock) {
+            Match match = matches.get(matchId);
+            matches.put(matchId, new Match(matchId, match.homeTeam(), match.awayTeam(),
+                    homeScore, awayScore, match.startedAt()));
+        }
+    }
+
     private static void requireName(String name, String label) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException(label + " must not be null or blank");

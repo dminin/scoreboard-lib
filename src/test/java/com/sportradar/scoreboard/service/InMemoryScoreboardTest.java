@@ -159,6 +159,18 @@ class InMemoryScoreboardTest {
         assertThat(scoreboard.findMatch(2L)).isEmpty();
     }
 
+    @Test
+    void updateScore_withValidScores_setsAbsoluteScore() {
+        Long id = scoreboard.startMatch("Mexico", "Canada");
+        Match original = scoreboard.findMatch(id).orElseThrow();
+
+        scoreboard.updateScore(id, 2, 1);
+
+        Match updated = scoreboard.findMatch(id).orElseThrow();
+        assertThat(updated).isEqualTo(new Match(id, "Mexico", "Canada", 2, 1,
+                original.startedAt()));
+    }
+
     private static List<Future<Long>> runAtOnce(List<Callable<Long>> tasks) throws Exception {
         CountDownLatch start = new CountDownLatch(1);
         ExecutorService executor = Executors.newFixedThreadPool(tasks.size());

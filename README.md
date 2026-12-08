@@ -4,7 +4,7 @@ A simple in-memory Java library that shows the matches that are in progress and 
 
 ## Status
 
-In progress. Done: start a match. Update score, finish match, and summary come in later commits.
+In progress. Done: start a match, update the score. Finish match and summary come in later commits.
 
 ## Usage
 
@@ -30,6 +30,7 @@ Plain Java:
 Scoreboard scoreboard = new InMemoryScoreboard();
 Long id = scoreboard.startMatch("Mexico", "Canada");
 Optional<Match> match = scoreboard.findMatch(id); // Mexico 0 - Canada 0
+scoreboard.updateScore(id, 2, 1);                 // Mexico 2 - Canada 1
 ```
 
 Spring (the scoreboard is thread-safe, so one singleton bean is sufficient):
@@ -84,6 +85,9 @@ public class ScoreboardConfig {
 - Two names are the same team when their normalized forms are equal, ignoring case (`Spain` and ` SPAIN `). A match with the same team on both sides is invalid. `startMatch` throws `IllegalArgumentException`.
 - Many threads can use one scoreboard at the same time. The scoreboard is thread-safe, and the matches are kept only in memory.
 - A team cannot play in two matches at the same time. When the home or the away team already plays in a match in progress, `startMatch` throws `IllegalStateException` and the scoreboard does not change.
+- `updateScore` takes absolute scores, not goals to add. A live feed usually sends the full score, and a wrong score is easy to correct with the next update.
+- A score can go down, for example when VAR cancels a goal.
+- `updateScore` changes only the two scores. The id, the teams and `startedAt` do not change.
 - The summary (later feature) puts the most recently started match first by `startedAt`. When two matches have the same `startedAt`, the match with the higher id comes first.
 
 ## Design decisions
@@ -104,6 +108,8 @@ public class ScoreboardConfig {
 | One private lock around each public operation | Many threads can start matches at the same time. A plain `HashMap` and a `long` id counter under one lock are simple and correct. The plan said `AtomicLong`, but under the lock a plain `long` is sufficient. |
 | A `Set` of active team keys (normalized name in lower case) | The check "team already plays" is one lookup. The check and the insert run under the same lock, so two threads cannot start two matches with the same team. |
 | `IllegalArgumentException` for bad input, `IllegalStateException` for a conflict with the current state | Standard JDK exceptions. Callers can tell a wrong call from a busy team. No custom exceptions. |
+| `void updateScore(Long matchId, int homeScore, int awayScore)` | Callers read the new state with `findMatch`. `int` scores cannot be null. |
+| `updateScore` puts a new `Match` record under the lock | `Match` stays a plain immutable record without extra methods. Readers never see a half-updated match. |
 | `Instant.now()`, no injected `Clock` | Simple API. The tests check that `startedAt` is between two `Instant.now()` calls. |
 
 ## Trade-offs
