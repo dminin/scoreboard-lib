@@ -60,6 +60,8 @@ public final class InMemoryScoreboard implements Scoreboard {
     @Override
     public void updateScore(Long matchId, int homeScore, int awayScore) {
         requireId(matchId);
+        requireScore(homeScore, "Home score");
+        requireScore(awayScore, "Away score");
         synchronized (lock) {
             Match match = matches.get(matchId);
             if (match == null) {
@@ -73,6 +75,12 @@ public final class InMemoryScoreboard implements Scoreboard {
     private static void requireId(Long id) {
         if (id == null) {
             throw new IllegalArgumentException("Match id must not be null");
+        }
+    }
+
+    private static void requireScore(int score, String label) {
+        if (score < 0) {
+            throw new IllegalArgumentException(label + " must not be negative: " + score);
         }
     }
 

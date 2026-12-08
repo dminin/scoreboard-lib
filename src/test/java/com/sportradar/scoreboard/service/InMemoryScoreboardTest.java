@@ -196,6 +196,20 @@ class InMemoryScoreboardTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
+    @ParameterizedTest
+    @CsvSource({"-1, 0", "0, -1"})
+    void updateScore_whenScoreNegative_throwsAndKeepsScore(int homeScore, int awayScore) {
+        Long id = scoreboard.startMatch("Mexico", "Canada");
+        scoreboard.updateScore(id, 2, 1);
+
+        assertThatThrownBy(() -> scoreboard.updateScore(id, homeScore, awayScore))
+                .isInstanceOf(IllegalArgumentException.class);
+
+        Match match = scoreboard.findMatch(id).orElseThrow();
+        assertThat(match.homeScore()).isEqualTo(2);
+        assertThat(match.awayScore()).isEqualTo(1);
+    }
+
     private static List<Future<Long>> runAtOnce(List<Callable<Long>> tasks) throws Exception {
         CountDownLatch start = new CountDownLatch(1);
         ExecutorService executor = Executors.newFixedThreadPool(tasks.size());
