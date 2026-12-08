@@ -183,6 +183,19 @@ class InMemoryScoreboardTest {
         assertThat(match.awayScore()).isEqualTo(1);
     }
 
+    @Test
+    void updateScore_whenUnknownId_throws() {
+        assertThatThrownBy(() -> scoreboard.updateScore(42L, 1, 0))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("42");
+    }
+
+    @Test
+    void updateScore_whenIdNull_throws() {
+        assertThatThrownBy(() -> scoreboard.updateScore(null, 1, 0))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
     private static List<Future<Long>> runAtOnce(List<Callable<Long>> tasks) throws Exception {
         CountDownLatch start = new CountDownLatch(1);
         ExecutorService executor = Executors.newFixedThreadPool(tasks.size());

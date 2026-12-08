@@ -51,9 +51,7 @@ public final class InMemoryScoreboard implements Scoreboard {
 
     @Override
     public Optional<Match> findMatch(Long id) {
-        if (id == null) {
-            throw new IllegalArgumentException("Match id must not be null");
-        }
+        requireId(id);
         synchronized (lock) {
             return Optional.ofNullable(matches.get(id));
         }
@@ -61,10 +59,20 @@ public final class InMemoryScoreboard implements Scoreboard {
 
     @Override
     public void updateScore(Long matchId, int homeScore, int awayScore) {
+        requireId(matchId);
         synchronized (lock) {
             Match match = matches.get(matchId);
+            if (match == null) {
+                throw new IllegalArgumentException("No match in progress with id " + matchId);
+            }
             matches.put(matchId, new Match(matchId, match.homeTeam(), match.awayTeam(),
                     homeScore, awayScore, match.startedAt()));
+        }
+    }
+
+    private static void requireId(Long id) {
+        if (id == null) {
+            throw new IllegalArgumentException("Match id must not be null");
         }
     }
 

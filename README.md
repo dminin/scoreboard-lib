@@ -88,6 +88,7 @@ public class ScoreboardConfig {
 - `updateScore` takes absolute scores, not goals to add. A live feed usually sends the full score, and a wrong score is easy to correct with the next update.
 - A score can go down, for example when VAR cancels a goal.
 - `updateScore` changes only the two scores. The id, the teams and `startedAt` do not change.
+- A null id, or an id that no match in progress has, is a wrong call. `updateScore` throws `IllegalArgumentException`.
 - The summary (later feature) puts the most recently started match first by `startedAt`. When two matches have the same `startedAt`, the match with the higher id comes first.
 
 ## Design decisions

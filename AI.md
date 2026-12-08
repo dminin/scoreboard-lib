@@ -148,3 +148,4 @@ AI was used as a pair programmer: to read the requirements, plan the work, make 
 **Notes from the implementation:**
 
 - Slice 2 (lower score): the test passed on its first run, because slice 1 already sets absolute scores. The test stays, because it pins the VAR rule.
+- Slice 3 (unknown or null id): `findMatch` and `updateScore` now share one null-id check.
