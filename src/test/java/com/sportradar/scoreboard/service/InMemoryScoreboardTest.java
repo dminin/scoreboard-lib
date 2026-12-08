@@ -25,4 +25,28 @@ class InMemoryScoreboardTest {
         assertThat(match.awayScore()).isZero();
         assertThat(match.startedAt()).isBetween(before, after);
     }
+
+    @Test
+    void startMatch_twice_returnsIncreasingIdsFromOne() {
+        Long first = scoreboard.startMatch("Mexico", "Canada");
+        Long second = scoreboard.startMatch("Spain", "Brazil");
+
+        assertThat(first).isEqualTo(1L);
+        assertThat(second).isEqualTo(2L);
+        assertThat(scoreboard.findMatch(first).orElseThrow().homeTeam()).isEqualTo("Mexico");
+        assertThat(scoreboard.findMatch(second).orElseThrow().homeTeam()).isEqualTo("Spain");
+    }
+
+    @Test
+    void findMatch_unknownId_returnsEmpty() {
+        scoreboard.startMatch("Mexico", "Canada");
+
+        assertThat(scoreboard.findMatch(99L)).isEmpty();
+    }
+
+    @Test
+    void findMatch_nullId_throws() {
+        assertThatThrownBy(() -> scoreboard.findMatch(null))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
 }

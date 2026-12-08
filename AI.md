@@ -114,3 +114,7 @@ AI was used as a pair programmer: to read the requirements, plan the work, make 
 **Plan feedback from the user:** `Scoreboard` is an interface with a first implementation `InMemoryScoreboard`. JavaDoc only for interface methods. `Scoreboard` and `InMemoryScoreboard` go in package `service`, `Match` in package `model`.
 
 **Result:** one commit for each TDD slice. Each commit has the test, the code, and the documentation.
+
+**Notes from the implementation:**
+
+- Slice 2 (increasing ids from 1): the test passed on its first run, because slice 1 already used a counter for the id. The test stays, because it pins the id rule from the plan.
