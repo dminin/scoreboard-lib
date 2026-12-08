@@ -146,3 +146,6 @@ public class ScoreboardConfig {
 - `finishMatch` adds the match with its final score to the history.
 - The most recently finished match comes first.
 - The list is a snapshot: nobody can change it, and later finishes do not change it.
+- A failed finish (unknown id, second finish) does not add to the history.
+- A rematch of the same teams gives a second entry with its own id.
+- `findMatch` finds only matches in progress. A finished match is only in the history, because `Match` has no status field to tell the two states apart.

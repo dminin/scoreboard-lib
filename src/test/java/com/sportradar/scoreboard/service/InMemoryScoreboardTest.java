@@ -483,6 +483,44 @@ class InMemoryScoreboardTest {
         assertThat(finished).extracting(Match::id).containsExactly(mexico);
     }
 
+    @Test
+    void getFinishedMatches_whenFinishFails_doesNotAddToHistory() {
+        var id = scoreboard.startMatch("Mexico", "Canada");
+        scoreboard.finishMatch(id);
+
+        assertThatThrownBy(() -> scoreboard.finishMatch(id))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> scoreboard.finishMatch(999L))
+                .isInstanceOf(IllegalArgumentException.class);
+
+        assertThat(scoreboard.getFinishedMatches()).extracting(Match::id).containsExactly(id);
+    }
+
+    @Test
+    void getFinishedMatches_afterRematch_containsBothMatches() {
+        var first = scoreboard.startMatch("Mexico", "Canada");
+        scoreboard.updateScore(first, 1, 0);
+        scoreboard.finishMatch(first);
+
+        var second = scoreboard.startMatch("Mexico", "Canada");
+        scoreboard.updateScore(second, 0, 2);
+        scoreboard.finishMatch(second);
+
+        assertThat(scoreboard.getFinishedMatches())
+                .extracting(Match::id, Match::homeScore, Match::awayScore)
+                .containsExactly(tuple(second, 0, 2), tuple(first, 1, 0));
+    }
+
+    @Test
+    void findMatch_whenMatchFinished_returnsEmpty() {
+        var id = scoreboard.startMatch("Mexico", "Canada");
+
+        scoreboard.finishMatch(id);
+
+        assertThat(scoreboard.findMatch(id)).isEmpty();
+        assertThat(scoreboard.getFinishedMatches()).extracting(Match::id).containsExactly(id);
+    }
+
     private static List<Future<Long>> runAtOnce(List<Callable<Long>> tasks) throws Exception {
         var start = new CountDownLatch(1);
         var executor = Executors.newFixedThreadPool(tasks.size());
