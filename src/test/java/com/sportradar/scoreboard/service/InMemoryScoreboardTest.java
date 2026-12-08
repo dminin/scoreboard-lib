@@ -211,6 +211,32 @@ class InMemoryScoreboardTest {
     }
 
     @Test
+    void updateScore_withMaximumScore_setsScore() {
+        Long id = scoreboard.startMatch("Mexico", "Canada");
+
+        scoreboard.updateScore(id, 99, 99);
+
+        Match match = scoreboard.findMatch(id).orElseThrow();
+        assertThat(match.homeScore()).isEqualTo(99);
+        assertThat(match.awayScore()).isEqualTo(99);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"100, 0", "0, 100"})
+    void updateScore_whenScoreAboveMaximum_throwsAndKeepsScore(int homeScore, int awayScore) {
+        Long id = scoreboard.startMatch("Mexico", "Canada");
+        scoreboard.updateScore(id, 2, 1);
+
+        assertThatThrownBy(() -> scoreboard.updateScore(id, homeScore, awayScore))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("99");
+
+        Match match = scoreboard.findMatch(id).orElseThrow();
+        assertThat(match.homeScore()).isEqualTo(2);
+        assertThat(match.awayScore()).isEqualTo(1);
+    }
+
+    @Test
     void updateScore_concurrentDistinctMatches_allScoresStored() throws Exception {
         int threads = 50;
         List<Long> ids = IntStream.range(0, threads)

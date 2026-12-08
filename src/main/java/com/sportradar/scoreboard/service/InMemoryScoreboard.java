@@ -16,6 +16,8 @@ import java.util.stream.Collectors;
  */
 public final class InMemoryScoreboard implements Scoreboard {
 
+    private static final int MAX_SCORE = 99;
+
     private final Object lock = new Object();
     private final Map<Long, Match> matches = new HashMap<>();
     private final Set<String> activeTeamKeys = new HashSet<>();
@@ -94,6 +96,10 @@ public final class InMemoryScoreboard implements Scoreboard {
     private static void requireScore(int score, String label) {
         if (score < 0) {
             throw new IllegalArgumentException(label + " must not be negative: " + score);
+        }
+        if (score > MAX_SCORE) {
+            throw new IllegalArgumentException(
+                    label + " must not be more than " + MAX_SCORE + ": " + score);
         }
     }
 

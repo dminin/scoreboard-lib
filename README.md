@@ -89,7 +89,7 @@ public class ScoreboardConfig {
 - `updateScore` takes absolute scores, not goals to add. A live feed usually sends the full score, and a wrong score is easy to correct with the next update.
 - A score can go down, for example when VAR cancels a goal.
 - `updateScore` changes only the two scores. The id, the teams and `startedAt` do not change.
-- A negative score is invalid. `updateScore` throws `IllegalArgumentException`, and the match keeps its old score. There is no upper limit for a score.
+- A score must be from 0 to 99. A negative score or a score more than 99 is invalid. `updateScore` throws `IllegalArgumentException`, and the match keeps its old score. No real football match gets near 99 goals, so a bigger value is a feed error.
 - A null id, or an id that no match in progress has, is a wrong call. `updateScore` throws `IllegalArgumentException`.
 - `finishMatch` removes the match from the scoreboard. The scoreboard does not keep finished matches.
 - A finish of an unknown, null, or already finished match id is an error (`IllegalArgumentException`). A second finish is the same error as an unknown id, because the match is no longer in progress.

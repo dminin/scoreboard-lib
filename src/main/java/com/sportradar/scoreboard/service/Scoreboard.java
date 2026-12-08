@@ -46,7 +46,7 @@ public interface Scoreboard {
      * @param homeScore new score of the home team
      * @param awayScore new score of the away team
      * @throws IllegalArgumentException when {@code matchId} is null or no match in progress has it,
-     *     or when a score is negative; the match does not change
+     *     or when a score is negative or more than 99; the match does not change
      */
     void updateScore(Long matchId, int homeScore, int awayScore);
 

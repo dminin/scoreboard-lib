@@ -138,7 +138,7 @@ AI was used as a pair programmer: to read the requirements, plan the work, make 
 |----------|--------|
 | Which signature? | `void updateScore(Long matchId, int homeScore, int awayScore)`; read the result with `findMatch` |
 | Which exceptions? | `IllegalArgumentException` for a null id, a negative score, and an unknown id |
-| Upper limit for a score? | No limit |
+| Upper limit for a score? | No limit (changed later to 99, see section 11) |
 | `startedAt` and an update with the same score? | `startedAt` does not change; the same score is a valid no-op |
 | How to make the new snapshot? | `new Match(...)` inline in `InMemoryScoreboard` under the lock; no new method on `Match` |
 | Which concurrency test? | N threads update N different matches at the same time; all final scores are correct |
@@ -178,3 +178,29 @@ AI was used as a pair programmer: to read the requirements, plan the work, make 
 - Slice 4 (teams are free after finish): under the same lock, `finishMatch` removes the team keys of the removed match from `activeTeamKeys`.
 - Slice 5 (ids are not reused): the test passed on its first run, because `lastId` only counts up. The test pins this rule.
 - Slice 6 (concurrent finish of the same match): 50 threads finish one match at the same time. Exactly one thread succeeds, and the other 49 get `IllegalArgumentException`. The test passed on its first run, because remove and the check run under the one lock.
+
+### 11. Feature: get a summary of matches in progress
+
+**Prompt:**
+
+> /grill-me prepare a plan for a feature: "Get a summary of matches in progress". Return the matches in progress ordered by total score (descending); if tied, most recently started match first. For "most recently started" we use the match id. The ids come from a counter, so they already give the start order. A timestamp is not good here, because 2 matches can start in the same millisecond. Compare the totals as long, so very large scores cannot overflow. getSummary() returns a snapshot that nobody can change. Later updates do not change a list that a caller already has. An empty scoreboard gives an empty list. (Plus the example scenario from the requirements.)
+
+**Plan feedback:** "let's add validation that score can't be more than 99".
+
+**Clarifications that the agent asked, and the answers:**
+
+| Question | Answer |
+|----------|--------|
+| Which signature? | `List<Match> getSummary()` |
+| How to make the snapshot? | Under the lock, sort the values by total (descending), then by id (descending); `Stream.toList()` gives an unmodifiable list |
+| How to test the snapshot? | A change to the list throws `UnsupportedOperationException`; a later `updateScore` or `finishMatch` does not change a list that the caller already has |
+| A concurrency test for `getSummary`? | No; it uses the same lock as the writers, and `Match` records cannot change |
+| Highest valid score? | 99; 100 or more is `IllegalArgumentException`, and the match does not change |
+| Where does the score limit go? | Its own slice and commit, before the summary slices |
+| Compare the totals as `long`? | No; with a maximum of 99 the total is at most 198, so an `int` sum cannot overflow. The overflow test is dropped, because the public API cannot reach it |
+
+**Result:** one commit for each TDD slice (6 slices). Each commit has the test, the code, and the documentation.
+
+**Notes from the implementation:**
+
+- Slice 0 (score limit): `requireScore` also rejects a score more than `MAX_SCORE` (99). The check runs before the lock, so a bad call never changes the match.
