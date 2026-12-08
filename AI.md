@@ -175,3 +175,4 @@ AI was used as a pair programmer: to read the requirements, plan the work, make 
 - Slice 1 (finish removes the match): the minimal code removes the match from the map.
 - Slice 2 (unknown, null, or finished id): `requireId` runs before the lock; a `null` result from `matches.remove` gives the same message as `updateScore`.
 - Slice 3 (update after finish fails): the test passed on its first run, because slice 1 removes the match and `updateScore` already rejects an unknown id. It stays as a guard against a later change that keeps finished matches in the same map.
+- Slice 4 (teams are free after finish): under the same lock, `finishMatch` removes the team keys of the removed match from `activeTeamKeys`.

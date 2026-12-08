@@ -76,9 +76,12 @@ public final class InMemoryScoreboard implements Scoreboard {
     public void finishMatch(Long matchId) {
         requireId(matchId);
         synchronized (lock) {
-            if (matches.remove(matchId) == null) {
+            Match match = matches.remove(matchId);
+            if (match == null) {
                 throw new IllegalArgumentException("No match in progress with id " + matchId);
             }
+            activeTeamKeys.remove(key(match.homeTeam()));
+            activeTeamKeys.remove(key(match.awayTeam()));
         }
     }
 

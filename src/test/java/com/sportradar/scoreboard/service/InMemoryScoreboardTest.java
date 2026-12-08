@@ -274,6 +274,19 @@ class InMemoryScoreboardTest {
                 .hasMessageContaining(String.valueOf(id));
     }
 
+    @Test
+    void startMatch_whenTeamsFinishedMatch_startsNewMatch() {
+        Long first = scoreboard.startMatch("Mexico", "Canada");
+        scoreboard.finishMatch(first);
+
+        Long second = scoreboard.startMatch("Canada", "Mexico");
+
+        assertThat(scoreboard.findMatch(second)).hasValueSatisfying(match -> {
+            assertThat(match.homeTeam()).isEqualTo("Canada");
+            assertThat(match.awayTeam()).isEqualTo("Mexico");
+        });
+    }
+
     private static List<Future<Long>> runAtOnce(List<Callable<Long>> tasks) throws Exception {
         CountDownLatch start = new CountDownLatch(1);
         ExecutorService executor = Executors.newFixedThreadPool(tasks.size());
