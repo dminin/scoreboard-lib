@@ -129,6 +129,7 @@ public class ScoreboardConfig {
 
 - One lock for all operations: simple and safe, but threads wait for each other. This is acceptable for the size of a live scoreboard.
 - `getSummary` sorts all matches on each call (O(n log n)). A live scoreboard has few matches, so a sorted index is not necessary.
+- No race test for `getSummary`: it reads under the same lock as the other operations and returns immutable records in an unmodifiable list.
 - No injected `Clock`: tests cannot set an exact `startedAt`. They check a time window. Equal `startedAt` values are possible, so the id breaks ties.
 - Simple name rule: an all-upper-case word stays as given, so `USA` stays `USA` but `usa` becomes `Usa`. Names such as `Guinea-Bissau` lose the second capital letter. A full list of team names would fix this, but it is out of scope.
 

@@ -399,6 +399,32 @@ class InMemoryScoreboardTest {
                         tuple("Germany", 2, "France", 2));
     }
 
+    @Test
+    void getSummary_whenListChanged_throws() {
+        scoreboard.startMatch("Mexico", "Canada");
+
+        List<Match> summary = scoreboard.getSummary();
+
+        assertThatThrownBy(() -> summary.remove(0))
+                .isInstanceOf(UnsupportedOperationException.class);
+        assertThatThrownBy(summary::clear)
+                .isInstanceOf(UnsupportedOperationException.class);
+    }
+
+    @Test
+    void getSummary_afterLaterUpdateAndFinish_keepsOldSnapshot() {
+        Long mexico = scoreboard.startMatch("Mexico", "Canada");
+        Long spain = scoreboard.startMatch("Spain", "Brazil");
+        List<Match> summary = scoreboard.getSummary();
+
+        scoreboard.updateScore(mexico, 3, 1);
+        scoreboard.finishMatch(spain);
+
+        assertThat(summary)
+                .extracting(Match::homeTeam, Match::homeScore, Match::awayScore)
+                .containsExactly(tuple("Spain", 0, 0), tuple("Mexico", 0, 0));
+    }
+
     private static List<Future<Long>> runAtOnce(List<Callable<Long>> tasks) throws Exception {
         CountDownLatch start = new CountDownLatch(1);
         ExecutorService executor = Executors.newFixedThreadPool(tasks.size());
