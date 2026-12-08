@@ -35,6 +35,7 @@ This file provides guidance to AI Coding Agent when working with code in this re
 
 - **Minimal Diffs**: Do not reformat unrelated code. Changes must be PR-sized and coherent.
 - **Comments**: Do NOT write, expand, or reword comments or Javadoc; they are the developer's responsibility. If you think one is warranted, raise it in your response instead of adding it. Preserve existing comments unless the code they describe changes.
+- **No `package-info.java`**: Do not add `package-info.java` files. The checks do not require them, and they add no value to this library.
 
 ## Testing (TDD)
 Build every behavior test-first, in vertical slices:

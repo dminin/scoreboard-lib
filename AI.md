@@ -119,3 +119,9 @@ AI was used as a pair programmer: to read the requirements, plan the work, make 
 
 - Slice 2 (increasing ids from 1): the test passed on its first run, because slice 1 already used a counter for the id. The test stays, because it pins the id rule from the plan.
 - Slice 8 (concurrency): the tests passed on their first run, because slice 7 already did the check and the insert under one lock. The tests stay as regression guards for thread safety: 50 threads start matches through a start gate (`CountDownLatch`).
+
+### 8. Clean-up
+
+**Prompts:** drop the `package-info.java` files; move the Checkstyle config out of the jar; add short usage examples (Maven dependency, Java, Spring `@Bean`) to README.
+
+**Result:** no `package-info.java` files (rule in `AGENTS.md`). The Checkstyle config is in `config/checkstyle/checkstyle.xml`. README has a short "Usage" section.

@@ -8,10 +8,41 @@ In progress. Done: start a match. Update score, finish match, and summary come i
 
 ## Usage
 
+The library is not in Maven Central. Install it to your local Maven repository:
+
+```bash
+./mvnw install
+```
+
+Then add the dependency to your `pom.xml`:
+
+```xml
+<dependency>
+    <groupId>com.sportradar</groupId>
+    <artifactId>football-score-board</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+</dependency>
+```
+
+Plain Java:
+
 ```java
 Scoreboard scoreboard = new InMemoryScoreboard();
 Long id = scoreboard.startMatch("Mexico", "Canada");
 Optional<Match> match = scoreboard.findMatch(id); // Mexico 0 - Canada 0
+```
+
+Spring (the scoreboard is thread-safe, so one singleton bean is sufficient):
+
+```java
+@Configuration
+public class ScoreboardConfig {
+
+    @Bean
+    public Scoreboard scoreboard() {
+        return new InMemoryScoreboard();
+    }
+}
 ```
 
 ## Requirements
@@ -32,6 +63,7 @@ Optional<Match> match = scoreboard.findMatch(id); // Mexico 0 - Canada 0
 | `src/main/java/com/sportradar/scoreboard/model` | Domain model: `Match` |
 | `src/main/java/com/sportradar/scoreboard/service` | `Scoreboard` interface and its `InMemoryScoreboard` implementation |
 | `src/test/java/com/sportradar/scoreboard` | Unit tests (same packages as the code) |
+| `config/checkstyle/checkstyle.xml` | Checkstyle rules (not packaged in the jar) |
 | `.github/workflows/ci.yml` | GitHub Actions job: `./mvnw verify` (compile, Checkstyle, tests) on Java 21 for each push to `main` and each pull request |
 | `AI.md` | How AI was used to make this library |
 
@@ -61,7 +93,7 @@ Optional<Match> match = scoreboard.findMatch(id); // Mexico 0 - Canada 0
 | Java 21 (LTS) | Current long-term support release. Records and sealed types are available. |
 | Maven with wrapper | The task requires Maven. The wrapper gives the same Maven version to all reviewers. |
 | JUnit 5 + AssertJ | Standard test stack. AssertJ gives clear assertions for ordered collections. |
-| Checkstyle with Google Java Style | One known style standard, checked at the `validate` phase. Violations of warning level or higher fail the build. Config: `src/main/resources/checkstyle/checkstyle.xml` (from Checkstyle 14.5.0 `google_checks.xml`, with 4-space indentation instead of 2). |
+| Checkstyle with Google Java Style | One known style standard, checked at the `validate` phase. Violations of warning level or higher fail the build. Config: `config/checkstyle/checkstyle.xml`, outside `src/main/resources`, so it is not in the jar (from Checkstyle 14.5.0 `google_checks.xml`, with 4-space indentation instead of 2). |
 | TDD in vertical slices, one commit per slice | Each behavior starts as a failing test at the public API. The test and the code go in one commit, so every commit builds and CI stays green. Trade-off: the red step is not visible as its own commit. |
 | No runtime dependencies | The library is small. Fewer dependencies make it easier to use. |
 | `Scoreboard` interface + `InMemoryScoreboard` | Callers depend on the contract. Another storage can replace the in-memory one. Method JavaDoc is on the interface only. |
