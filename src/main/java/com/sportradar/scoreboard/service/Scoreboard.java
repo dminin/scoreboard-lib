@@ -49,4 +49,11 @@ public interface Scoreboard {
      *     or when a score is negative; the match does not change
      */
     void updateScore(Long matchId, int homeScore, int awayScore);
+
+    /**
+     * Finishes a match that is in progress and removes it from the scoreboard.
+     *
+     * @param matchId id of the match
+     */
+    void finishMatch(Long matchId);
 }

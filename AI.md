@@ -151,3 +151,25 @@ AI was used as a pair programmer: to read the requirements, plan the work, make 
 - Slice 3 (unknown or null id): `findMatch` and `updateScore` now share one null-id check.
 - Slice 4 (negative score): the check runs before the lock, so a bad call never changes the match.
 - Slice 5 (concurrent updates): the test passed on its first run, because the lock from start match already guards the map. The test stays as a guard against later changes to the locking.
+
+### 10. Feature: finish a match
+
+**Prompt:**
+
+> /grill-me prepare a plan for a feature: "Finish a match". finishMatch(matchId) removes the match from the scoreboard, so it is no longer in getSummary(). It returns nothing. We do not need the final score yet. An unknown match id is an error. A second finish of the same match is the same error, because that match is no longer in progress. After a finish, updateScore for that match fails. The teams of a finished match can start a new match. We do not keep finished matches anywhere yet. That can be our extra feature later, in its own commit.
+
+**Clarifications that the agent asked, and the answers:**
+
+| Question | Answer |
+|----------|--------|
+| Which signature? | `void finishMatch(Long matchId)` |
+| Which exception for an unknown id and a second finish? | `IllegalArgumentException` "No match in progress with id N", the same as `updateScore`; a null id is IAE too |
+| How do tests see the removal before `getSummary()` exists? | `findMatch` returns empty after a finish; the summary feature tests finished matches later |
+| Can a new match get the id of a finished match? | No, ids keep counting up; one test pins this |
+| Which concurrency test? | N threads finish the same match at the same time; exactly one succeeds, the others get IAE |
+
+**Result:** one commit for each TDD slice (6 slices). Each commit has the test, the code, and the documentation.
+
+**Notes from the implementation:**
+
+- Slice 1 (finish removes the match): the minimal code removes the match from the map.

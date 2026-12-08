@@ -232,6 +232,15 @@ class InMemoryScoreboardTest {
         });
     }
 
+    @Test
+    void finishMatch_whenInProgress_removesMatch() {
+        Long id = scoreboard.startMatch("Mexico", "Canada");
+
+        scoreboard.finishMatch(id);
+
+        assertThat(scoreboard.findMatch(id)).isEmpty();
+    }
+
     private static List<Future<Long>> runAtOnce(List<Callable<Long>> tasks) throws Exception {
         CountDownLatch start = new CountDownLatch(1);
         ExecutorService executor = Executors.newFixedThreadPool(tasks.size());

@@ -4,7 +4,7 @@ A simple in-memory Java library that shows the matches that are in progress and 
 
 ## Status
 
-In progress. Done: start a match, update the score. Finish match and summary come in later commits.
+In progress. Done: start a match, update the score, finish a match. The summary comes in a later commit.
 
 ## Usage
 
@@ -31,6 +31,7 @@ Scoreboard scoreboard = new InMemoryScoreboard();
 Long id = scoreboard.startMatch("Mexico", "Canada");
 Optional<Match> match = scoreboard.findMatch(id); // Mexico 0 - Canada 0
 scoreboard.updateScore(id, 2, 1);                 // Mexico 2 - Canada 1
+scoreboard.finishMatch(id);                       // the match is removed
 ```
 
 Spring (the scoreboard is thread-safe, so one singleton bean is sufficient):
@@ -90,6 +91,7 @@ public class ScoreboardConfig {
 - `updateScore` changes only the two scores. The id, the teams and `startedAt` do not change.
 - A negative score is invalid. `updateScore` throws `IllegalArgumentException`, and the match keeps its old score. There is no upper limit for a score.
 - A null id, or an id that no match in progress has, is a wrong call. `updateScore` throws `IllegalArgumentException`.
+- `finishMatch` removes the match from the scoreboard. The scoreboard does not keep finished matches.
 - The summary (later feature) puts the most recently started match first by `startedAt`. When two matches have the same `startedAt`, the match with the higher id comes first.
 
 ## Design decisions
@@ -111,6 +113,7 @@ public class ScoreboardConfig {
 | A `Set` of active team keys (normalized name in lower case) | The check "team already plays" is one lookup. The check and the insert run under the same lock, so two threads cannot start two matches with the same team. |
 | `IllegalArgumentException` for bad input, `IllegalStateException` for a conflict with the current state | Standard JDK exceptions. Callers can tell a wrong call from a busy team. No custom exceptions. |
 | `void updateScore(Long matchId, int homeScore, int awayScore)` | Callers read the new state with `findMatch`. `int` scores cannot be null. |
+| `void finishMatch(Long matchId)` | The caller does not need the final score now. It can read it with `findMatch` before the finish. |
 | `updateScore` puts a new `Match` record under the lock | `Match` stays a plain immutable record without extra methods. Readers never see a half-updated match. |
 | `Instant.now()`, no injected `Clock` | Simple API. The tests check that `startedAt` is between two `Instant.now()` calls. |
 
