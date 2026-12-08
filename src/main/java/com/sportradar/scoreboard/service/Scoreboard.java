@@ -52,7 +52,8 @@ public interface Scoreboard {
     void updateScore(Long matchId, int homeScore, int awayScore);
 
     /**
-     * Finishes a match that is in progress and removes it from the scoreboard.
+     * Finishes a match that is in progress, removes it from the scoreboard, and adds it with its
+     * final score to the history of finished matches.
      *
      * @param matchId id of the match
      * @throws IllegalArgumentException if the id is null, or no match with this id is in progress

@@ -4,7 +4,7 @@ A simple in-memory Java library that shows the matches that are in progress and 
 
 ## Status
 
-Done: start a match, update the score, finish a match, get a summary.
+Done: start a match, update the score, finish a match, get a summary, get the history of finished matches.
 
 ## Usage
 
@@ -32,7 +32,8 @@ Long id = scoreboard.startMatch("Mexico", "Canada");
 Optional<Match> match = scoreboard.findMatch(id); // Mexico 0 - Canada 0
 scoreboard.updateScore(id, 2, 1);                 // Mexico 2 - Canada 1
 List<Match> summary = scoreboard.getSummary();    // [Mexico 2 - Canada 1]
-scoreboard.finishMatch(id);                       // the match is removed
+scoreboard.finishMatch(id);                       // the match moves to the history
+List<Match> finished = scoreboard.getFinishedMatches(); // [Mexico 2 - Canada 1]
 ```
 
 Spring (the scoreboard is thread-safe, so one singleton bean is sufficient):
@@ -76,7 +77,7 @@ public class ScoreboardConfig {
 - Update the score of a match with absolute scores.
 - Finish a match that is in progress and remove it from the scoreboard.
 - Get a summary of matches in progress, ordered by total score (highest first). Matches with the same total score are ordered by start time (most recent first).
-- One extra feature (documented below, added in a separate commit).
+- Extra feature: a history of finished matches, with their final scores.
 
 ## Assumptions
 
@@ -92,7 +93,7 @@ public class ScoreboardConfig {
 - `updateScore` changes only the two scores. The id, the teams and `startedAt` do not change.
 - A score must be from 0 to 99. A negative score or a score more than 99 is invalid. `updateScore` throws `IllegalArgumentException`, and the match keeps its old score. No real football match gets near 99 goals, so a bigger value is a feed error.
 - A null id, or an id that no match in progress has, is a wrong call. `updateScore` throws `IllegalArgumentException`.
-- `finishMatch` removes the match from the scoreboard. The scoreboard does not keep finished matches.
+- `finishMatch` removes the match from the scoreboard and adds it, with its final score, to the history of finished matches.
 - A finish of an unknown, null, or already finished match id is an error (`IllegalArgumentException`). A second finish is the same error as an unknown id, because the match is no longer in progress.
 - `updateScore` for a finished match is an error, because the match is no longer in progress.
 - When a match finishes, its teams are free again and can start a new match.
@@ -118,7 +119,10 @@ public class ScoreboardConfig {
 | A `Set` of active team keys (normalized name in lower case) | The check "team already plays" is one lookup. The check and the insert run under the same lock, so two threads cannot start two matches with the same team. |
 | `IllegalArgumentException` for bad input, `IllegalStateException` for a conflict with the current state | Standard JDK exceptions. Callers can tell a wrong call from a busy team. No custom exceptions. |
 | `void updateScore(Long matchId, int homeScore, int awayScore)` | Callers read the new state with `findMatch`. `int` scores cannot be null. |
-| `void finishMatch(Long matchId)` | The caller does not need the final score now. It can read it with `findMatch` before the finish. |
+| `void finishMatch(Long matchId)` | The caller does not need the final score as a return value. It can read it from `getFinishedMatches()`. |
+| History in an `ArrayDeque` with `addFirst`, under the same lock | The most recently finished match comes first. The order of insertion gives this, so a clock is not necessary. One lock keeps the live matches and the history consistent. |
+| `getFinishedMatches()` returns `List.copyOf` made under the lock | A snapshot like `getSummary()`: nobody can change it, and later finishes do not change it. |
+| The history reuses the `Match` record | The record already has the final score. No new type and no `finishedAt` are necessary now. |
 | `List<Match> getSummary()` returns a snapshot made under the lock (`Stream.toList()`) | Nobody can change the list, and later updates do not change a list that a caller already has. The `Match` records in it cannot change. |
 | The id breaks ties in the summary | The id is unique and gives the start order. Equal `startedAt` values are possible. |
 | The total score is an `int` sum | A score is at most 99, so a total is at most 198. An `int` cannot overflow, and no `long` is necessary. |
@@ -131,6 +135,7 @@ public class ScoreboardConfig {
 - `getSummary` sorts all matches on each call (O(n log n)). A live scoreboard has few matches, so a sorted index is not necessary.
 - No race test for `getSummary`: it reads under the same lock as the other operations and returns immutable records in an unmodifiable list.
 - No injected `Clock`: tests cannot set an exact `startedAt`. They check a time window. Equal `startedAt` values are possible, so the id breaks ties.
+- The history has no bound: memory grows with each finished match. This is acceptable, because a World Cup has 64 matches.
 - Simple name rule: an all-upper-case word stays as given, so `USA` stays `USA` but `usa` becomes `Usa`. Names such as `Guinea-Bissau` lose the second capital letter. A full list of team names would fix this, but it is out of scope.
 
 ## Extra feature
@@ -138,3 +143,4 @@ public class ScoreboardConfig {
 **History of finished matches:** `getFinishedMatches()` returns the matches that are finished, with their final scores. `finishMatch` drops this data from the live scoreboard, and a sports data company needs final results.
 
 - An empty history gives an empty list.
+- `finishMatch` adds the match with its final score to the history.

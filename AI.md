@@ -245,3 +245,4 @@ AI was used as a pair programmer: to read the requirements, plan the work, make 
 **Notes from the implementation:**
 
 - Slice 1 (empty history): `getFinishedMatches` is on the interface and returns an empty list.
+- Slice 2 (final score): `finishMatch` puts the removed match into an `ArrayDeque` with `addFirst`, under the same lock. `getFinishedMatches` returns `List.copyOf` of the deque. Checkstyle found one test line over 100 characters, and the agent wrapped it.

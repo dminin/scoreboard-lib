@@ -431,6 +431,19 @@ class InMemoryScoreboardTest {
         assertThat(scoreboard.getFinishedMatches()).isEmpty();
     }
 
+    @Test
+    void getFinishedMatches_afterFinish_containsMatchWithFinalScore() {
+        var id = scoreboard.startMatch("Mexico", "Canada");
+        scoreboard.updateScore(id, 0, 5);
+
+        scoreboard.finishMatch(id);
+
+        assertThat(scoreboard.getFinishedMatches())
+                .extracting(Match::id, Match::homeTeam, Match::awayTeam,
+                        Match::homeScore, Match::awayScore)
+                .containsExactly(tuple(id, "Mexico", "Canada", 0, 5));
+    }
+
     private static List<Future<Long>> runAtOnce(List<Callable<Long>> tasks) throws Exception {
         var start = new CountDownLatch(1);
         var executor = Executors.newFixedThreadPool(tasks.size());

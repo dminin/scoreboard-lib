@@ -2,8 +2,10 @@ package com.sportradar.scoreboard.service;
 
 import com.sportradar.scoreboard.model.Match;
 import java.time.Instant;
+import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -23,6 +25,7 @@ public final class InMemoryScoreboard implements Scoreboard {
     private final Object lock = new Object();
     private final Map<Long, Match> matches = new HashMap<>();
     private final Set<String> activeTeamKeys = new HashSet<>();
+    private final Deque<Match> finishedMatches = new ArrayDeque<>();
     private long lastId;
 
     @Override
@@ -86,6 +89,7 @@ public final class InMemoryScoreboard implements Scoreboard {
             }
             activeTeamKeys.remove(key(match.homeTeam()));
             activeTeamKeys.remove(key(match.awayTeam()));
+            finishedMatches.addFirst(match);
         }
     }
 
@@ -101,7 +105,9 @@ public final class InMemoryScoreboard implements Scoreboard {
 
     @Override
     public List<Match> getFinishedMatches() {
-        return List.of();
+        synchronized (lock) {
+            return List.copyOf(finishedMatches);
+        }
     }
 
     private static int totalScore(Match match) {
