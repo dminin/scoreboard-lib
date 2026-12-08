@@ -24,6 +24,9 @@ public final class InMemoryScoreboard implements Scoreboard {
         requireName(awayTeam, "Away team");
         String home = normalize(homeTeam);
         String away = normalize(awayTeam);
+        if (key(home).equals(key(away))) {
+            throw new IllegalArgumentException("A team cannot play against itself: " + home);
+        }
         synchronized (lock) {
             Long id = ++lastId;
             matches.put(id, new Match(id, home, away, 0, 0, Instant.now()));
@@ -51,6 +54,10 @@ public final class InMemoryScoreboard implements Scoreboard {
         return Arrays.stream(name.trim().split("\\s+"))
                 .map(InMemoryScoreboard::capitalize)
                 .collect(Collectors.joining(" "));
+    }
+
+    private static String key(String normalizedName) {
+        return normalizedName.toLowerCase(Locale.ROOT);
     }
 
     private static String capitalize(String word) {

@@ -49,6 +49,7 @@ Optional<Match> match = scoreboard.findMatch(id); // Mexico 0 - Canada 0
 - `startedAt` is the `Instant` when `startMatch` runs (`Instant.now()`).
 - A team name that is null or blank (only whitespace) is invalid. `startMatch` throws `IllegalArgumentException`.
 - Team names are stored in one form: trimmed, inner whitespace changed to one space, each word with an upper-case first letter and lower-case other letters (`  mexico ` becomes `Mexico`). A word that is all upper case stays as given (`USA`). Hyphens and apostrophes do not start a new word (`Guinea-bissau`, `Côte D'ivoire`).
+- Two names are the same team when their normalized forms are equal, ignoring case (`Spain` and ` SPAIN `). A match with the same team on both sides is invalid. `startMatch` throws `IllegalArgumentException`.
 - The summary (later feature) puts the most recently started match first by `startedAt`. When two matches have the same `startedAt`, the match with the higher id comes first.
 
 ## Design decisions

@@ -93,4 +93,11 @@ class InMemoryScoreboardTest {
 
         assertThat(scoreboard.findMatch(id).orElseThrow().awayTeam()).isEqualTo("Brazil");
     }
+
+    @Test
+    void startMatch_whenSameTeamOnBothSides_throws() {
+        assertThatThrownBy(() -> scoreboard.startMatch("Spain", " spain "))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(scoreboard.findMatch(1L)).isEmpty();
+    }
 }
