@@ -11,6 +11,11 @@ public interface Scoreboard {
     /**
      * Starts a new match with the score 0 - 0.
      *
+     * <p>Team names are normalized: whitespace is trimmed, inner whitespace becomes one space,
+     * and each word gets an upper-case first letter and lower-case other letters. A word that is
+     * all upper case (for example {@code USA}) stays as given. Hyphens and apostrophes do not
+     * start a new word.
+     *
      * @param homeTeam name of the home team
      * @param awayTeam name of the away team
      * @return the id of the new match

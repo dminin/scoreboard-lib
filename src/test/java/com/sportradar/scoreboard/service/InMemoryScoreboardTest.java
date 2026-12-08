@@ -7,6 +7,7 @@ import com.sportradar.scoreboard.model.Match;
 import java.time.Instant;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -68,5 +69,28 @@ class InMemoryScoreboardTest {
     void startMatch_whenAwayTeamNullOrBlank_throws(String awayTeam) {
         assertThatThrownBy(() -> scoreboard.startMatch("Mexico", awayTeam))
                 .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "'  mexico  '      | Mexico",
+        "'south    KOREA'  | South KOREA",
+        "'united states'   | United States",
+        "USA               | USA",
+        "usa               | Usa",
+        "guinea-BISSAU     | Guinea-bissau",
+        "'côte d''ivoire'  | Côte D'ivoire"
+    })
+    void startMatch_withUnformattedNames_storesNormalizedNames(String input, String expected) {
+        Long id = scoreboard.startMatch(input, "Canada");
+
+        assertThat(scoreboard.findMatch(id).orElseThrow().homeTeam()).isEqualTo(expected);
+    }
+
+    @Test
+    void startMatch_withUnformattedAwayName_storesNormalizedName() {
+        Long id = scoreboard.startMatch("Mexico", " brazil ");
+
+        assertThat(scoreboard.findMatch(id).orElseThrow().awayTeam()).isEqualTo("Brazil");
     }
 }
