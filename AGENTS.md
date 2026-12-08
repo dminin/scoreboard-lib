@@ -31,6 +31,11 @@ This file provides guidance to AI Coding Agent when working with code in this re
 - Do not inject repositories into controllers; always go through the service layer.
 - Use pagination for database queries. Avoid N+1 queries. Avoid complex queries with multiple joins.
 
+## Code Style & Diffs
+
+- **Minimal Diffs**: Do not reformat unrelated code. Changes must be PR-sized and coherent.
+- **Comments**: Do NOT write, expand, or reword comments or Javadoc; they are the developer's responsibility. If you think one is warranted, raise it in your response instead of adding it. Preserve existing comments unless the code they describe changes.
+
 ## Testing (TDD)
 Build every behavior test-first, in vertical slices:
 1. **Red**: write one failing test for one behavior. Run it and see it fail for the expected reason.
@@ -42,6 +47,7 @@ Rules:
 - Take expected values from the spec: literals and worked examples from the requirements (for example the summary order example), never values recomputed the way the code computes them.
 - Use JUnit 5 and AssertJ, which the pom already has.
 - Name tests `methodUnderTest_condition_expectedResult`, for example `startMatch_whenTeamAlreadyPlaying_throws`.
+- **Test readability**: Structure test bodies with `// given`, `// when`, `// then` sections where applicable.
 - A slice is done when `./mvnw verify` is green (compile, Checkstyle, tests).
 - Commit each slice with its test and its code together, so every commit keeps CI green.
 
