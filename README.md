@@ -79,7 +79,8 @@ It logs nothing at `INFO` or higher and it does not log errors, because it throw
 | Path | Content |
 |------|---------|
 | `src/main/java/com/sportradar/scoreboard/model` | Domain model: `Match` |
-| `src/main/java/com/sportradar/scoreboard/service` | `Scoreboard` interface, its `InMemoryScoreboard` implementation and the package-private `TeamNames` helper |
+| `src/main/java/com/sportradar/scoreboard/service` | `Scoreboard` interface |
+| `src/main/java/com/sportradar/scoreboard/service/impl` | `InMemoryScoreboard` implementation and the package-private `TeamNames` helper |
 | `src/test/java/com/sportradar/scoreboard` | Unit tests (same packages as the code) |
 | `config/checkstyle/checkstyle.xml` | Checkstyle rules (not packaged in the jar) |
 | `.github/workflows/ci.yml` | GitHub Actions job: `./mvnw verify` (compile, Checkstyle, tests, coverage) on Java 21 for each push to `main` and each pull request. It uploads the JaCoCo report as an artifact. |
@@ -128,7 +129,7 @@ It logs nothing at `INFO` or higher and it does not log errors, because it throw
 | TDD in vertical slices, one commit per slice | Each behavior starts as a failing test at the public API. The test and the code go in one commit, so every commit builds and CI stays green. Trade-off: the red step is not visible as its own commit. |
 | No runtime dependencies | The library is small. Fewer dependencies make it easier to use. |
 | `Scoreboard` interface + `InMemoryScoreboard` | Callers depend on the contract. Another storage can replace the in-memory one. Method JavaDoc is on the interface only. |
-| Packages `model` and `service` | The data (`Match`) is apart from the operations (`Scoreboard`). |
+| Packages `model`, `service` and `service.impl` | The data (`Match`) is apart from the operations (`Scoreboard`). The contract (`Scoreboard`) is apart from its implementation (`InMemoryScoreboard`), so another implementation goes in `service.impl` and the contract package does not change. `TeamNames` is in `service.impl`, because only `InMemoryScoreboard` uses it. |
 | `startMatch` returns the `Long` id | A small API. Later operations (update score, finish) find the match by its id. |
 | `Match` is an immutable record | Callers get a snapshot. They cannot change the scoreboard state through it. |
 | `findMatch(Long id)` returns `Optional<Match>` | Tests and callers can read one match through the public API. An unknown id gives an empty `Optional`. A null id is a caller error, so it throws `IllegalArgumentException`. |

@@ -1,10 +1,11 @@
-package com.sportradar.scoreboard.service;
+package com.sportradar.scoreboard.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 
 import com.sportradar.scoreboard.model.Match;
+import com.sportradar.scoreboard.service.Scoreboard;
 import java.time.Instant;
 import java.util.List;
 import java.util.concurrent.Callable;

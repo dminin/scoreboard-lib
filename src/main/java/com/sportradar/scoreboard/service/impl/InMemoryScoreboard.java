@@ -1,9 +1,10 @@
-package com.sportradar.scoreboard.service;
+package com.sportradar.scoreboard.service.impl;
 
-import static com.sportradar.scoreboard.service.TeamNames.key;
-import static com.sportradar.scoreboard.service.TeamNames.normalize;
+import static com.sportradar.scoreboard.service.impl.TeamNames.key;
+import static com.sportradar.scoreboard.service.impl.TeamNames.normalize;
 
 import com.sportradar.scoreboard.model.Match;
+import com.sportradar.scoreboard.service.Scoreboard;
 import java.lang.System.Logger.Level;
 import java.time.Instant;
 import java.util.ArrayDeque;

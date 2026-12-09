@@ -382,3 +382,16 @@ AI was used as a pair programmer: to read the requirements, plan the work, make 
 - `Match` has a new last component `Instant finishedAt`. `startMatch` and `updateScore` set it to `null`. `finishMatch` makes a copy with `Instant.now()` under the lock and adds it to the history.
 - New test `getFinishedMatches_afterFinish_hasFinishedAtAndKeepsStartedAt`. The start test now also checks that `finishedAt` is `null`.
 - README.md: this reverses the earlier "no `finishedAt`" decision, and changes the reason why `findMatch` stays live-only.
+
+### 21. Move the implementation to `service.impl`
+
+**Prompt:**
+
+> move InMemoryScoreboard in impl package
+
+**Decisions:**
+
+- `InMemoryScoreboard` moved to `com.sportradar.scoreboard.service.impl`. `Scoreboard` stays in `com.sportradar.scoreboard.service`.
+- `TeamNames` also moved to `service.impl`. Only `InMemoryScoreboard` uses it, so it stays package-private and the public API does not get a new type.
+- `InMemoryScoreboardTest` moved to the same package as the code.
+- The logger name is now `com.sportradar.scoreboard.service.impl.InMemoryScoreboard`. A `DEBUG` level on `com.sportradar.scoreboard` still enables it.

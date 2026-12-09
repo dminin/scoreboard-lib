@@ -1,4 +1,4 @@
-package com.sportradar.scoreboard.service;
+package com.sportradar.scoreboard.service.impl;
 
 import java.util.Locale;
 import java.util.regex.Pattern;
