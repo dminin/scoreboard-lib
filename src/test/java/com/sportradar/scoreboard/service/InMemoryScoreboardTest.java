@@ -160,30 +160,6 @@ class InMemoryScoreboardTest {
     }
 
     @Test
-    void updateScore_withValidScores_setsAbsoluteScore() {
-        var id = scoreboard.startMatch("Mexico", "Canada");
-        var original = scoreboard.findMatch(id).orElseThrow();
-
-        scoreboard.updateScore(id, 2, 1);
-
-        var updated = scoreboard.findMatch(id).orElseThrow();
-        assertThat(updated).isEqualTo(new Match(id, "Mexico", "Canada", 2, 1,
-                original.startedAt()));
-    }
-
-    @Test
-    void updateScore_withLowerScore_setsLowerScore() {
-        var id = scoreboard.startMatch("Mexico", "Canada");
-        scoreboard.updateScore(id, 2, 1);
-
-        scoreboard.updateScore(id, 1, 1);
-
-        var match = scoreboard.findMatch(id).orElseThrow();
-        assertThat(match.homeScore()).isEqualTo(1);
-        assertThat(match.awayScore()).isEqualTo(1);
-    }
-
-    @Test
     void updateScore_whenUnknownId_throws() {
         assertThatThrownBy(() -> scoreboard.updateScore(42L, 1, 0))
                 .isInstanceOf(IllegalArgumentException.class)
@@ -197,39 +173,28 @@ class InMemoryScoreboardTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"-1, 0", "0, -1"})
-    void updateScore_whenScoreNegative_throwsAndKeepsScore(int homeScore, int awayScore) {
+    @CsvSource({"3, 1", "1, 1", "0, 0", "99, 99"})
+    void updateScore_withValidScores_setsAbsoluteScore(int homeScore, int awayScore) {
         var id = scoreboard.startMatch("Mexico", "Canada");
+        var original = scoreboard.findMatch(id).orElseThrow();
         scoreboard.updateScore(id, 2, 1);
 
-        assertThatThrownBy(() -> scoreboard.updateScore(id, homeScore, awayScore))
-                .isInstanceOf(IllegalArgumentException.class);
+        scoreboard.updateScore(id, homeScore, awayScore);
 
-        var match = scoreboard.findMatch(id).orElseThrow();
-        assertThat(match.homeScore()).isEqualTo(2);
-        assertThat(match.awayScore()).isEqualTo(1);
-    }
-
-    @Test
-    void updateScore_withMaximumScore_setsScore() {
-        var id = scoreboard.startMatch("Mexico", "Canada");
-
-        scoreboard.updateScore(id, 99, 99);
-
-        var match = scoreboard.findMatch(id).orElseThrow();
-        assertThat(match.homeScore()).isEqualTo(99);
-        assertThat(match.awayScore()).isEqualTo(99);
+        assertThat(scoreboard.findMatch(id)).contains(new Match(id, "Mexico", "Canada",
+                homeScore, awayScore, original.startedAt()));
     }
 
     @ParameterizedTest
-    @CsvSource({"100, 0", "0, 100"})
-    void updateScore_whenScoreAboveMaximum_throwsAndKeepsScore(int homeScore, int awayScore) {
+    @CsvSource({"-1, 0, -1", "0, -1, -1", "100, 0, 100", "0, 100, 100"})
+    void updateScore_whenScoreOutOfRange_throwsAndKeepsScore(
+            int homeScore, int awayScore, String invalidScore) {
         var id = scoreboard.startMatch("Mexico", "Canada");
         scoreboard.updateScore(id, 2, 1);
 
         assertThatThrownBy(() -> scoreboard.updateScore(id, homeScore, awayScore))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("99");
+                .hasMessageContaining(invalidScore);
 
         var match = scoreboard.findMatch(id).orElseThrow();
         assertThat(match.homeScore()).isEqualTo(2);
@@ -281,13 +246,14 @@ class InMemoryScoreboardTest {
     }
 
     @Test
-    void finishMatch_whenAlreadyFinished_throws() {
+    void finishMatch_whenAlreadyFinished_throwsAndKeepsHistory() {
         var id = scoreboard.startMatch("Mexico", "Canada");
         scoreboard.finishMatch(id);
 
         assertThatThrownBy(() -> scoreboard.finishMatch(id))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining(String.valueOf(id));
+        assertThat(scoreboard.getFinishedMatches()).extracting(Match::id).containsExactly(id);
     }
 
     @Test
@@ -307,20 +273,11 @@ class InMemoryScoreboardTest {
 
         var second = scoreboard.startMatch("Canada", "Mexico");
 
+        assertThat(second).isNotEqualTo(first);
         assertThat(scoreboard.findMatch(second)).hasValueSatisfying(match -> {
             assertThat(match.homeTeam()).isEqualTo("Canada");
             assertThat(match.awayTeam()).isEqualTo("Mexico");
         });
-    }
-
-    @Test
-    void startMatch_afterFinish_doesNotReuseId() {
-        var first = scoreboard.startMatch("Mexico", "Canada");
-        scoreboard.finishMatch(first);
-
-        var second = scoreboard.startMatch("Spain", "Brazil");
-
-        assertThat(second).isNotEqualTo(first);
     }
 
     @Test
@@ -347,35 +304,6 @@ class InMemoryScoreboardTest {
     @Test
     void getSummary_whenNoMatches_returnsEmptyList() {
         assertThat(scoreboard.getSummary()).isEmpty();
-    }
-
-    @Test
-    void getSummary_withDifferentTotals_ordersByTotalDescending() {
-        var mexico = scoreboard.startMatch("Mexico", "Canada");
-        var spain = scoreboard.startMatch("Spain", "Brazil");
-        var germany = scoreboard.startMatch("Germany", "France");
-        scoreboard.updateScore(mexico, 3, 2);
-        scoreboard.updateScore(spain, 1, 0);
-        scoreboard.updateScore(germany, 2, 1);
-
-        var summary = scoreboard.getSummary();
-
-        assertThat(summary).extracting(Match::homeTeam)
-                .containsExactly("Mexico", "Germany", "Spain");
-    }
-
-    @Test
-    void getSummary_withEqualTotals_putsMostRecentlyStartedFirst() {
-        var mexico = scoreboard.startMatch("Mexico", "Canada");
-        var spain = scoreboard.startMatch("Spain", "Brazil");
-        scoreboard.startMatch("Germany", "France");
-        scoreboard.updateScore(mexico, 1, 1);
-        scoreboard.updateScore(spain, 2, 0);
-
-        var summary = scoreboard.getSummary();
-
-        assertThat(summary).extracting(Match::homeTeam)
-                .containsExactly("Spain", "Mexico", "Germany");
     }
 
     @Test
@@ -484,19 +412,6 @@ class InMemoryScoreboardTest {
     }
 
     @Test
-    void getFinishedMatches_whenFinishFails_doesNotAddToHistory() {
-        var id = scoreboard.startMatch("Mexico", "Canada");
-        scoreboard.finishMatch(id);
-
-        assertThatThrownBy(() -> scoreboard.finishMatch(id))
-                .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> scoreboard.finishMatch(999L))
-                .isInstanceOf(IllegalArgumentException.class);
-
-        assertThat(scoreboard.getFinishedMatches()).extracting(Match::id).containsExactly(id);
-    }
-
-    @Test
     void getFinishedMatches_afterRematch_containsBothMatches() {
         var first = scoreboard.startMatch("Mexico", "Canada");
         scoreboard.updateScore(first, 1, 0);
@@ -509,16 +424,6 @@ class InMemoryScoreboardTest {
         assertThat(scoreboard.getFinishedMatches())
                 .extracting(Match::id, Match::homeScore, Match::awayScore)
                 .containsExactly(tuple(second, 0, 2), tuple(first, 1, 0));
-    }
-
-    @Test
-    void findMatch_whenMatchFinished_returnsEmpty() {
-        var id = scoreboard.startMatch("Mexico", "Canada");
-
-        scoreboard.finishMatch(id);
-
-        assertThat(scoreboard.findMatch(id)).isEmpty();
-        assertThat(scoreboard.getFinishedMatches()).extracting(Match::id).containsExactly(id);
     }
 
     @Test

@@ -292,3 +292,19 @@ AI was used as a pair programmer: to read the requirements, plan the work, make 
 - The agent compared the list of jar entries before and after the change. The lists are the same.
 - A temporary limit that cannot be met made `verify` fail, and the report was still written. The agent then set the limit back to 0.90.
 - CI uploads `target/site/jacoco/` as the `jacoco-report` artifact with `actions/upload-artifact@v7` (latest release v7.0.2) and `if: always()`, so a failed coverage check still gives a report.
+
+### 16. Test clean-up
+
+**Prompt:**
+
+> we don't need test that check logs. Also check if there are any other redundant test or if there duplicate logic in tests and those tests can be merged
+
+**Decisions:**
+
+- Removed `InMemoryScoreboardLoggingTest`, `RecordingLoggerFinder` and the `System.LoggerFinder` services file. The logging code stays.
+- Removed `findMatch_whenMatchFinished_returnsEmpty`: `finishMatch_whenInProgress_removesMatch` covers it.
+- Removed the two small summary order tests: the spec example test covers both rules.
+- Merged the 3 valid update tests into one parameterized test (higher, equal, lower and maximum scores).
+- Merged the negative and above-maximum tests into `updateScore_whenScoreOutOfRange_throwsAndKeepsScore`. The message must contain the bad score.
+- Merged the "no history entry on a failed finish" test into `finishMatch_whenAlreadyFinished_throwsAndKeepsHistory`, and the "no id reuse" test into the rematch test.
+- Result: 56 tests (before: 65 with the logging tests). Branch coverage stays at 100% (20 of 20).
