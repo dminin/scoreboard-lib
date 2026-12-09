@@ -413,3 +413,5 @@ AI was used as a pair programmer: to read the requirements, plan the work, make 
 **Decisions:**
 
 - Fix 1 (case mapping): `capitalize` used `String.toUpperCase` and `String.toLowerCase`, which use full case mappings, but the team key changes one code point at a time. So `türkİye` was stored with an invisible combining dot and was a different team from `Türkiye`, and `ßa` became `SSa` and was the same team as `ssa`. Now `capitalize` also changes the case of one code point at a time with `Character.toUpperCase` and `Character.toLowerCase`. New test cases cover `türkİye` and `ßa`.
+- Fix 2 (style): `Long id = ++lastId;` in `startMatch` is now `var id = ++lastId;`, as AGENTS.md asks.
+- Finding 3 (rejected during the fix): the `final` on `futures` in `runAtOnce` stays. Without it, Checkstyle `VariableDeclarationUsageDistance` fails the build, as in section 18.

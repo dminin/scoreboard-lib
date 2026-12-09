@@ -45,7 +45,7 @@ public final class InMemoryScoreboard implements Scoreboard {
         synchronized (lock) {
             requireNotPlaying(homeKey, home);
             requireNotPlaying(awayKey, away);
-            Long id = ++lastId;
+            var id = ++lastId;
             match = new Match(id, home, away, 0, 0, Instant.now(), null);
             matches.put(id, match);
             activeTeamKeys.add(homeKey);
