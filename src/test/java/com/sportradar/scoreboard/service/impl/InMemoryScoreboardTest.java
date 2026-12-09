@@ -102,7 +102,9 @@ class InMemoryScoreboardTest {
         "usa               | Usa",
         "guinea-BISSAU     | Guinea-bissau",
         "'côte d''ivoire'  | Côte D'ivoire",
-        "𐐨bc               | 𐐀bc"
+        "𐐨bc               | 𐐀bc",
+        "türkİye           | Türkiye",
+        "ßa                | ßa"
     })
     void startMatch_withUnformattedNames_storesNormalizedNames(String input, String expected) {
         // when
@@ -152,20 +154,31 @@ class InMemoryScoreboardTest {
         assertThat(scoreboard.findMatch(1L)).isEmpty();
     }
 
-    @Test
-    void startMatch_whenSameTeamWithSpecialCaseMapping_throws() {
-        assertThatThrownBy(() -> scoreboard.startMatch("Türkiye", "TÜRKİYE"))
+    @ParameterizedTest
+    @ValueSource(strings = {"TÜRKİYE", "türkİye"})
+    void startMatch_whenSameTeamWithSpecialCaseMapping_throws(String awayTeam) {
+        assertThatThrownBy(() -> scoreboard.startMatch("Türkiye", awayTeam))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
-    @Test
-    void startMatch_whenTeamWithSpecialCaseMappingAlreadyPlaying_throws() {
+    @ParameterizedTest
+    @ValueSource(strings = {"TÜRKİYE", "türkİye"})
+    void startMatch_whenTeamWithSpecialCaseMappingAlreadyPlaying_throws(String homeTeam) {
         // given
         scoreboard.startMatch("Türkiye", "Canada");
 
         // when / then
-        assertThatThrownBy(() -> scoreboard.startMatch("TÜRKİYE", "Brazil"))
+        assertThatThrownBy(() -> scoreboard.startMatch(homeTeam, "Brazil"))
                 .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void startMatch_whenNamesDifferAfterFullCaseMapping_startsMatch() {
+        // when
+        var id = scoreboard.startMatch("ßa", "ssa");
+
+        // then
+        assertThat(scoreboard.findMatch(id)).isPresent();
     }
 
     @ParameterizedTest

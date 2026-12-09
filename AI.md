@@ -395,3 +395,21 @@ AI was used as a pair programmer: to read the requirements, plan the work, make 
 - `TeamNames` also moved to `service.impl`. Only `InMemoryScoreboard` uses it, so it stays package-private and the public API does not get a new type.
 - `InMemoryScoreboardTest` moved to the same package as the code.
 - The logger name is now `com.sportradar.scoreboard.service.impl.InMemoryScoreboard`. A `DEBUG` level on `com.sportradar.scoreboard` still enables it.
+
+### 22. Second dual-model review and fixes
+
+**Prompt:**
+
+> Launch two read-only review subagents on main branch: one on Opus 5.5 (high), one on GPT 6.1 Sol (medium). Review from a clean code and overengineering perspective, judged against AGENTS.md. Also flag real bugs. Give them the settled decisions from this chat so they don't re-argue them. [...] Then merge both reports, add your own view on each finding, and wait for my decision before changing anything.
+
+**Clarifying questions and answers:**
+
+| Question | Answer |
+|---|---|
+| Which findings to fix? | All three: #1 in one TDD commit, #2 and #3 in one small style commit |
+
+**Artifacts:** the merged review report in the agent session. GPT 6.1 Sol found no significant issues. Opus 5.5 found one bug and two style nits.
+
+**Decisions:**
+
+- Fix 1 (case mapping): `capitalize` used `String.toUpperCase` and `String.toLowerCase`, which use full case mappings, but the team key changes one code point at a time. So `türkİye` was stored with an invisible combining dot and was a different team from `Türkiye`, and `ßa` became `SSa` and was the same team as `ssa`. Now `capitalize` also changes the case of one code point at a time with `Character.toUpperCase` and `Character.toLowerCase`. New test cases cover `türkİye` and `ßa`.
