@@ -356,3 +356,29 @@ AI was used as a pair programmer: to read the requirements, plan the work, make 
 - A new package-private `final class TeamNames` in the `service` package holds `normalize`, `key` and the `SEPARATOR` pattern. `capitalize` stays private in `TeamNames`, because only `normalize` uses it. The public API does not change.
 - `describe`, `totalScore`, `requireId` and `requireScore` in `InMemoryScoreboard` are now instance methods. `getSummary` uses `this::totalScore`.
 - No new tests: this is a refactor, and the 67 tests on the public API cover the behavior.
+
+### 20. Add `finishedAt` to `Match`
+
+**Prompt:**
+
+> /grill-me getFinishedMatches should return finishedAt. It should be in Match record
+
+**Clarifying questions and answers (grilling, all recommendations accepted):**
+
+| Question | Answer |
+|---|---|
+| Field shape | Nullable `Instant finishedAt` on `Match`, `null` while in progress |
+| Add `isFinished()` helper? | No |
+| History order | Keep insertion order; `finishedAt` is data only |
+| Clock and test | `Instant.now()` in `finishMatch`; test with a before/after window |
+| Validate `finishedAt` not before `startedAt`? | No |
+| Change `findMatch` scope? | No; it stays live-only |
+| Constructor | Canonical 7-argument constructor only |
+
+**Artifacts:** a plan in the agent session.
+
+**Decisions:**
+
+- `Match` has a new last component `Instant finishedAt`. `startMatch` and `updateScore` set it to `null`. `finishMatch` makes a copy with `Instant.now()` under the lock and adds it to the history.
+- New test `getFinishedMatches_afterFinish_hasFinishedAtAndKeepsStartedAt`. The start test now also checks that `finishedAt` is `null`.
+- README.md: this reverses the earlier "no `finishedAt`" decision, and changes the reason why `findMatch` stays live-only.

@@ -97,6 +97,7 @@ It logs nothing at `INFO` or higher and it does not log errors, because it throw
 
 - A match id is a `Long`. Ids start at 1 and increase by 1 for each new match.
 - `startedAt` is the `Instant` when `startMatch` runs (`Instant.now()`).
+- `finishedAt` is the `Instant` when `finishMatch` runs (`Instant.now()`). It is `null` for a match in progress.
 - A team name that is null or blank (only whitespace) is invalid. `startMatch` throws `IllegalArgumentException`.
 - Whitespace includes Unicode spaces (for example the no-break space U+00A0 and the em space U+2003) and control characters (for example U+0001). Java `isBlank()` and `trim()` do not remove all of them, so one rule does the blank check, the trim and the collapse. This rule also applies when the scoreboard compares two names.
 - Team names are stored in one form: trimmed, inner whitespace changed to one space, each word with an upper-case first letter and lower-case other letters (`  mexico ` becomes `Mexico`). A word that is all upper case stays as given (`USA`). Hyphens and apostrophes do not start a new word (`Guinea-bissau`, `Côte D'ivoire`).
@@ -139,12 +140,14 @@ It logs nothing at `INFO` or higher and it does not log errors, because it throw
 | `void finishMatch(Long matchId)` | The caller does not need the final score as a return value. It can read it from `getFinishedMatches()`. |
 | History in an `ArrayDeque` with `addFirst`, under the same lock | The most recently finished match comes first. The order of insertion gives this, so a clock is not necessary. One lock keeps the live matches and the history consistent. |
 | `getFinishedMatches()` returns `List.copyOf` made under the lock | A snapshot like `getSummary()`: nobody can change it, and later finishes do not change it. |
-| The history reuses the `Match` record | The record already has the final score. No new type and no `finishedAt` are necessary now. |
+| The history reuses the `Match` record, with a nullable `finishedAt` | The record already has the final score. `finishedAt` tells when the match finished. One type for live and finished matches keeps the API small. Trade-off: `finishedAt` is `null` for every match in progress. |
+| The history order comes from insertion, not from `finishedAt` | 2 matches can finish in the same millisecond. `finishedAt` is data only. |
+| No check that `finishedAt` is not before `startedAt` | Both come from `Instant.now()`, and the wall clock can go back. A check could fail a valid finish. |
 | `List<Match> getSummary()` returns a snapshot made under the lock (`Stream.toList()`) | Nobody can change the list, and later updates do not change a list that a caller already has. The `Match` records in it cannot change. |
 | The id breaks ties in the summary | The id is unique and gives the start order. Equal `startedAt` values are possible. |
 | The total score is an `int` sum | A score is at most 99, so a total is at most 198. An `int` cannot overflow, and no `long` is necessary. |
 | `updateScore` puts a new `Match` record under the lock | `Match` stays a plain immutable record without extra methods. Readers never see a half-updated match. |
-| `Instant.now()`, no injected `Clock` | Simple API. The tests check that `startedAt` is between two `Instant.now()` calls. |
+| `Instant.now()`, no injected `Clock` | Simple API. The tests check that `startedAt` and `finishedAt` are between two `Instant.now()` calls. |
 | `System.Logger` from the JDK | No runtime dependency. The application sends the logs to its own framework (SLF4J, Log4j) through a bridge. |
 | Logs only at `DEBUG` | A library must not fill the logs of the application. |
 | No log for a failed call | The exception already tells the caller. A log line and an exception give the same error two times. |
@@ -165,10 +168,10 @@ It logs nothing at `INFO` or higher and it does not log errors, because it throw
 **History of finished matches:** `getFinishedMatches()` returns the matches that are finished, with their final scores. `finishMatch` drops this data from the live scoreboard, and a sports data company needs final results.
 
 - An empty history gives an empty list.
-- `finishMatch` adds the match with its final score to the history.
+- `finishMatch` adds the match with its final score and its `finishedAt` time to the history.
 - The most recently finished match comes first.
 - The list is a snapshot: nobody can change it, and later finishes do not change it.
 - A failed finish (unknown id, second finish) does not add to the history.
 - A rematch of the same teams gives a second entry with its own id.
-- `findMatch` finds only matches in progress. A finished match is only in the history, because `Match` has no status field to tell the two states apart.
+- `findMatch` finds only matches in progress. A finished match is only in the history. `finishedAt` can tell the two states apart, but `findMatch` stays a lookup on the live scoreboard: `updateScore` and `finishMatch` also work only on matches in progress.
 - Concurrent finishes of different matches add each match to the history exactly once, because the move happens under the same lock.

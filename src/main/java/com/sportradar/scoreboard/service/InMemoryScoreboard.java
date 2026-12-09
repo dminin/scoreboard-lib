@@ -45,7 +45,7 @@ public final class InMemoryScoreboard implements Scoreboard {
             requireNotPlaying(homeKey, home);
             requireNotPlaying(awayKey, away);
             Long id = ++lastId;
-            match = new Match(id, home, away, 0, 0, Instant.now());
+            match = new Match(id, home, away, 0, 0, Instant.now(), null);
             matches.put(id, match);
             activeTeamKeys.add(homeKey);
             activeTeamKeys.add(awayKey);
@@ -81,7 +81,7 @@ public final class InMemoryScoreboard implements Scoreboard {
                 throw new IllegalArgumentException("No match in progress with id " + matchId);
             }
             updated = new Match(matchId, previous.homeTeam(), previous.awayTeam(),
-                    homeScore, awayScore, previous.startedAt());
+                    homeScore, awayScore, previous.startedAt(), null);
             matches.put(matchId, updated);
         }
         LOGGER.log(Level.DEBUG, () -> "Match " + matchId + " score updated: " + describe(updated)
@@ -93,12 +93,14 @@ public final class InMemoryScoreboard implements Scoreboard {
         requireId(matchId);
         Match match;
         synchronized (lock) {
-            match = matches.remove(matchId);
-            if (match == null) {
+            var live = matches.remove(matchId);
+            if (live == null) {
                 throw new IllegalArgumentException("No match in progress with id " + matchId);
             }
-            activeTeamKeys.remove(key(match.homeTeam()));
-            activeTeamKeys.remove(key(match.awayTeam()));
+            activeTeamKeys.remove(key(live.homeTeam()));
+            activeTeamKeys.remove(key(live.awayTeam()));
+            match = new Match(matchId, live.homeTeam(), live.awayTeam(),
+                    live.homeScore(), live.awayScore(), live.startedAt(), Instant.now());
             finishedMatches.addFirst(match);
         }
         LOGGER.log(Level.DEBUG, () -> "Match " + matchId + " finished: " + describe(match));

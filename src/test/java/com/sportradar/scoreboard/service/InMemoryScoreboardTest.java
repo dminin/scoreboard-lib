@@ -45,6 +45,7 @@ class InMemoryScoreboardTest {
         assertThat(match.homeScore()).isZero();
         assertThat(match.awayScore()).isZero();
         assertThat(match.startedAt()).isBetween(before, after);
+        assertThat(match.finishedAt()).isNull();
     }
 
     @Test
@@ -249,7 +250,7 @@ class InMemoryScoreboardTest {
 
         // then
         assertThat(scoreboard.findMatch(id)).contains(new Match(id, "Mexico", "Canada",
-                homeScore, awayScore, original.startedAt()));
+                homeScore, awayScore, original.startedAt(), null));
     }
 
     @ParameterizedTest
@@ -469,6 +470,23 @@ class InMemoryScoreboardTest {
                 .extracting(Match::id, Match::homeTeam, Match::awayTeam,
                         Match::homeScore, Match::awayScore)
                 .containsExactly(tuple(id, "Mexico", "Canada", 0, 5));
+    }
+
+    @Test
+    void getFinishedMatches_afterFinish_hasFinishedAtAndKeepsStartedAt() {
+        // given
+        var id = scoreboard.startMatch("Mexico", "Canada");
+        var startedAt = scoreboard.findMatch(id).orElseThrow().startedAt();
+        var before = Instant.now();
+
+        // when
+        scoreboard.finishMatch(id);
+
+        // then
+        var after = Instant.now();
+        var finished = scoreboard.getFinishedMatches().getFirst();
+        assertThat(finished.finishedAt()).isBetween(before, after);
+        assertThat(finished.startedAt()).isEqualTo(startedAt);
     }
 
     @Test
