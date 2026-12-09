@@ -92,7 +92,8 @@ class InMemoryScoreboardTest {
         "USA               | USA",
         "usa               | Usa",
         "guinea-BISSAU     | Guinea-bissau",
-        "'côte d''ivoire'  | Côte D'ivoire"
+        "'côte d''ivoire'  | Côte D'ivoire",
+        "𐐨bc               | 𐐀bc"
     })
     void startMatch_withUnformattedNames_storesNormalizedNames(String input, String expected) {
         var id = scoreboard.startMatch(input, "Canada");

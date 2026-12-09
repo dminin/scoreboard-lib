@@ -171,7 +171,8 @@ public final class InMemoryScoreboard implements Scoreboard {
         if (word.equals(word.toUpperCase(Locale.ROOT))) {
             return word;
         }
-        return word.substring(0, 1).toUpperCase(Locale.ROOT)
-                + word.substring(1).toLowerCase(Locale.ROOT);
+        var first = Character.charCount(word.codePointAt(0));
+        return word.substring(0, first).toUpperCase(Locale.ROOT)
+                + word.substring(first).toLowerCase(Locale.ROOT);
     }
 }

@@ -340,3 +340,4 @@ AI was used as a pair programmer: to read the requirements, plan the work, make 
 
 - Fix 1 (whitespace): `isBlank()`, `trim()` and `\s+` did not agree on Unicode spaces and control characters. For example, `"Mexico\u00A0"` was a new team while `Mexico` played. Now one pattern (`[\p{javaWhitespace}\p{Z}\p{Cc}]+`) splits the name, and an empty result is blank.
 - Fix 2 (case key): the team key used `toLowerCase(Locale.ROOT)`, which changes `İ` (U+0130) to `i` plus a combining dot. So `Türkiye` and `TÜRKİYE` were two teams. Now the key changes each code point to upper case and then to lower case, as `String.equalsIgnoreCase` does.
+- Fix 8 (capitalize): `capitalize` took the first `char`, not the first code point. A name that starts with a supplementary character (for example the Deseret letter U+10428) lost its capital letter. Now it takes `Character.charCount(word.codePointAt(0))` chars.
