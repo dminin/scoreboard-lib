@@ -308,3 +308,15 @@ AI was used as a pair programmer: to read the requirements, plan the work, make 
 - Merged the negative and above-maximum tests into `updateScore_whenScoreOutOfRange_throwsAndKeepsScore`. The message must contain the bad score.
 - Merged the "no history entry on a failed finish" test into `finishMatch_whenAlreadyFinished_throwsAndKeepsHistory`, and the "no id reuse" test into the rematch test.
 - Result: 56 tests (before: 65 with the logging tests). Branch coverage stays at 100% (20 of 20).
+
+### 17. Rename the artifactId
+
+**Prompt:**
+
+> change artifactId to scoreboard. Make it consistent in library and use scoreboard everywhere
+
+**Notes from the implementation:**
+
+- The artifactId changed from `football-score-board` to `scoreboard` in `pom.xml` and in the README dependency example. The jar is now `scoreboard-1.0.0-SNAPSHOT.jar`.
+- The package `com.sportradar.scoreboard`, the logger name and the CI workflow already used `scoreboard`. No other file used the old name.
+- The GitHub repository name `sportradar-football-score-board-lib` does not change, because a rename changes shared state outside this repository.

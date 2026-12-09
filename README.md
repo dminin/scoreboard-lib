@@ -19,7 +19,7 @@ Then add the dependency to your `pom.xml`:
 ```xml
 <dependency>
     <groupId>com.sportradar</groupId>
-    <artifactId>football-score-board</artifactId>
+    <artifactId>scoreboard</artifactId>
     <version>1.0.0-SNAPSHOT</version>
 </dependency>
 ```
