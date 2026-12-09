@@ -22,6 +22,10 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class InMemoryScoreboardTest {
 
+    private static final String NBSP = "\u00A0";
+    private static final String EM_SPACE = "\u2003";
+    private static final String CONTROL = "\u0001";
+
     private final Scoreboard scoreboard = new InMemoryScoreboard();
 
     @Test
@@ -66,7 +70,7 @@ class InMemoryScoreboardTest {
 
     @ParameterizedTest
     @NullAndEmptySource
-    @ValueSource(strings = {"   ", "\t"})
+    @ValueSource(strings = {"   ", "\t", NBSP, EM_SPACE, CONTROL})
     void startMatch_whenHomeTeamNullOrBlank_throws(String homeTeam) {
         assertThatThrownBy(() -> scoreboard.startMatch(homeTeam, "Canada"))
                 .isInstanceOf(IllegalArgumentException.class);
@@ -74,7 +78,7 @@ class InMemoryScoreboardTest {
 
     @ParameterizedTest
     @NullAndEmptySource
-    @ValueSource(strings = {"   ", "\t"})
+    @ValueSource(strings = {"   ", "\t", NBSP, EM_SPACE, CONTROL})
     void startMatch_whenAwayTeamNullOrBlank_throws(String awayTeam) {
         assertThatThrownBy(() -> scoreboard.startMatch("Mexico", awayTeam))
                 .isInstanceOf(IllegalArgumentException.class);
@@ -101,6 +105,25 @@ class InMemoryScoreboardTest {
         var id = scoreboard.startMatch("Mexico", " brazil ");
 
         assertThat(scoreboard.findMatch(id).orElseThrow().awayTeam()).isEqualTo("Brazil");
+    }
+
+    @Test
+    void startMatch_withUnicodeSpacesAndControlChars_storesNormalizedName() {
+        var name = NBSP + "south" + EM_SPACE + NBSP + "korea" + CONTROL;
+
+        var id = scoreboard.startMatch(name, "Canada");
+
+        assertThat(scoreboard.findMatch(id).orElseThrow().homeTeam()).isEqualTo("South Korea");
+    }
+
+    @Test
+    void startMatch_whenTeamWithUnicodeSpacesAlreadyPlaying_throws() {
+        scoreboard.startMatch("Mexico", "Canada");
+
+        assertThatThrownBy(() -> scoreboard.startMatch("Mexico" + NBSP, "Brazil"))
+                .isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> scoreboard.startMatch("Brazil", EM_SPACE + "Canada" + EM_SPACE))
+                .isInstanceOf(IllegalStateException.class);
     }
 
     @Test

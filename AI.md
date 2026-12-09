@@ -321,3 +321,22 @@ AI was used as a pair programmer: to read the requirements, plan the work, make 
 - The package `com.sportradar.scoreboard`, the logger name and the CI workflow already used `scoreboard`. No other file used the old name.
 - The GitHub repository name `sportradar-football-score-board-lib` does not change, because a rename changes shared state outside this repository.
 - Later, the user renamed the GitHub repository to `sportradar-football-scoreboard-lib`. The agent renamed the local folder to the same name and checked that `origin` uses the new URL.
+
+### 18. Dual-model review and fixes
+
+**Prompt:**
+
+> Launch two read-only review subagents on main branch: one on Opus 5.5 (high), one on GPT 6.1 Sol (medium). Review from a clean code and overengineering perspective, judged against AGENTS.md. Also flag real bugs. [...] Then merge both reports, add your own view on each finding, and wait for my decision before changing anything.
+
+**Clarifying questions and answers:**
+
+| Question | Answer |
+|---|---|
+| Which findings to fix? | All 8 merged findings |
+
+**Artifacts:** the merged review report and a fix plan (one TDD slice for each finding) in the agent session.
+
+**Decisions:**
+
+- Fix 1 (whitespace): `isBlank()`, `trim()` and `\s+` did not agree on Unicode spaces and control characters. For example, `"Mexico\u00A0"` was a new team while `Mexico` played. Now one pattern (`[\p{javaWhitespace}\p{Z}\p{Cc}]+`) splits the name, and an empty result is blank.
+

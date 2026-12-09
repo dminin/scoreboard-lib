@@ -98,6 +98,7 @@ It logs nothing at `INFO` or higher and it does not log errors, because it throw
 - A match id is a `Long`. Ids start at 1 and increase by 1 for each new match.
 - `startedAt` is the `Instant` when `startMatch` runs (`Instant.now()`).
 - A team name that is null or blank (only whitespace) is invalid. `startMatch` throws `IllegalArgumentException`.
+- Whitespace includes Unicode spaces (for example the no-break space U+00A0 and the em space U+2003) and control characters (for example U+0001). Java `isBlank()` and `trim()` do not remove all of them, so one rule does the blank check, the trim and the collapse. This rule also applies when the scoreboard compares two names.
 - Team names are stored in one form: trimmed, inner whitespace changed to one space, each word with an upper-case first letter and lower-case other letters (`  mexico ` becomes `Mexico`). A word that is all upper case stays as given (`USA`). Hyphens and apostrophes do not start a new word (`Guinea-bissau`, `Côte D'ivoire`).
 - Two names are the same team when their normalized forms are equal, ignoring case (`Spain` and ` SPAIN `). A match with the same team on both sides is invalid. `startMatch` throws `IllegalArgumentException`.
 - Many threads can use one scoreboard at the same time. The scoreboard is thread-safe, and the matches are kept only in memory.

@@ -4,7 +4,6 @@ import com.sportradar.scoreboard.model.Match;
 import java.lang.System.Logger.Level;
 import java.time.Instant;
 import java.util.ArrayDeque;
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
@@ -14,6 +13,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -24,6 +24,8 @@ public final class InMemoryScoreboard implements Scoreboard {
     private static final System.Logger LOGGER =
             System.getLogger(InMemoryScoreboard.class.getName());
     private static final int MAX_SCORE = 99;
+    private static final Pattern SEPARATOR =
+            Pattern.compile("[\\p{javaWhitespace}\\p{Z}\\p{Cc}]+");
 
     private final Object lock = new Object();
     private final Map<Long, Match> matches = new HashMap<>();
@@ -33,10 +35,8 @@ public final class InMemoryScoreboard implements Scoreboard {
 
     @Override
     public Long startMatch(String homeTeam, String awayTeam) {
-        requireName(homeTeam, "Home team");
-        requireName(awayTeam, "Away team");
-        var home = normalize(homeTeam);
-        var away = normalize(awayTeam);
+        var home = normalize(homeTeam, "Home team");
+        var away = normalize(awayTeam, "Away team");
         var homeKey = key(home);
         var awayKey = key(away);
         if (homeKey.equals(awayKey)) {
@@ -148,16 +148,15 @@ public final class InMemoryScoreboard implements Scoreboard {
         }
     }
 
-    private static void requireName(String name, String label) {
-        if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException(label + " must not be null or blank");
-        }
-    }
-
-    private static String normalize(String name) {
-        return Arrays.stream(name.trim().split("\\s+"))
+    private static String normalize(String name, String label) {
+        var normalized = name == null ? "" : SEPARATOR.splitAsStream(name)
+                .filter(word -> !word.isEmpty())
                 .map(InMemoryScoreboard::capitalize)
                 .collect(Collectors.joining(" "));
+        if (normalized.isEmpty()) {
+            throw new IllegalArgumentException(label + " must not be null or blank");
+        }
+        return normalized;
     }
 
     private static String key(String normalizedName) {
