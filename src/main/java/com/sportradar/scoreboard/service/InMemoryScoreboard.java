@@ -1,5 +1,8 @@
 package com.sportradar.scoreboard.service;
 
+import static com.sportradar.scoreboard.service.TeamNames.key;
+import static com.sportradar.scoreboard.service.TeamNames.normalize;
+
 import com.sportradar.scoreboard.model.Match;
 import java.lang.System.Logger.Level;
 import java.time.Instant;
@@ -9,12 +12,9 @@ import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 /**
  * {@link Scoreboard} that keeps the matches in memory.
@@ -24,8 +24,6 @@ public final class InMemoryScoreboard implements Scoreboard {
     private static final System.Logger LOGGER =
             System.getLogger(InMemoryScoreboard.class.getName());
     private static final int MAX_SCORE = 99;
-    private static final Pattern SEPARATOR =
-            Pattern.compile("[\\p{javaWhitespace}\\p{Z}\\p{Cc}]+");
 
     private final Object lock = new Object();
     private final Map<Long, Match> matches = new HashMap<>();
@@ -110,7 +108,7 @@ public final class InMemoryScoreboard implements Scoreboard {
     public List<Match> getSummary() {
         synchronized (lock) {
             return matches.values().stream()
-                    .sorted(Comparator.comparingInt(InMemoryScoreboard::totalScore).reversed()
+                    .sorted(Comparator.comparingInt(this::totalScore).reversed()
                             .thenComparing(Match::id, Comparator.reverseOrder()))
                     .toList();
         }
@@ -123,22 +121,22 @@ public final class InMemoryScoreboard implements Scoreboard {
         }
     }
 
-    private static String describe(Match match) {
+    private String describe(Match match) {
         return match.homeTeam() + " " + match.homeScore() + " - "
                 + match.awayTeam() + " " + match.awayScore();
     }
 
-    private static int totalScore(Match match) {
+    private int totalScore(Match match) {
         return match.homeScore() + match.awayScore();
     }
 
-    private static void requireId(Long id) {
+    private void requireId(Long id) {
         if (id == null) {
             throw new IllegalArgumentException("Match id must not be null");
         }
     }
 
-    private static void requireScore(int score, String label) {
+    private void requireScore(int score, String label) {
         if (score < 0) {
             throw new IllegalArgumentException(label + " must not be negative: " + score);
         }
@@ -146,33 +144,5 @@ public final class InMemoryScoreboard implements Scoreboard {
             throw new IllegalArgumentException(
                     label + " must not be more than " + MAX_SCORE + ": " + score);
         }
-    }
-
-    private static String normalize(String name, String label) {
-        var normalized = name == null ? "" : SEPARATOR.splitAsStream(name)
-                .filter(word -> !word.isEmpty())
-                .map(InMemoryScoreboard::capitalize)
-                .collect(Collectors.joining(" "));
-        if (normalized.isEmpty()) {
-            throw new IllegalArgumentException(label + " must not be null or blank");
-        }
-        return normalized;
-    }
-
-    private static String key(String normalizedName) {
-        return normalizedName.codePoints()
-                .map(Character::toUpperCase)
-                .map(Character::toLowerCase)
-                .collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append)
-                .toString();
-    }
-
-    private static String capitalize(String word) {
-        if (word.equals(word.toUpperCase(Locale.ROOT))) {
-            return word;
-        }
-        var first = Character.charCount(word.codePointAt(0));
-        return word.substring(0, first).toUpperCase(Locale.ROOT)
-                + word.substring(first).toLowerCase(Locale.ROOT);
     }
 }

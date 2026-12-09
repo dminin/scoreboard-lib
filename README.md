@@ -79,7 +79,7 @@ It logs nothing at `INFO` or higher and it does not log errors, because it throw
 | Path | Content |
 |------|---------|
 | `src/main/java/com/sportradar/scoreboard/model` | Domain model: `Match` |
-| `src/main/java/com/sportradar/scoreboard/service` | `Scoreboard` interface and its `InMemoryScoreboard` implementation |
+| `src/main/java/com/sportradar/scoreboard/service` | `Scoreboard` interface, its `InMemoryScoreboard` implementation and the package-private `TeamNames` helper |
 | `src/test/java/com/sportradar/scoreboard` | Unit tests (same packages as the code) |
 | `config/checkstyle/checkstyle.xml` | Checkstyle rules (not packaged in the jar) |
 | `.github/workflows/ci.yml` | GitHub Actions job: `./mvnw verify` (compile, Checkstyle, tests, coverage) on Java 21 for each push to `main` and each pull request. It uploads the JaCoCo report as an artifact. |
@@ -133,6 +133,7 @@ It logs nothing at `INFO` or higher and it does not log errors, because it throw
 | `findMatch(Long id)` returns `Optional<Match>` | Tests and callers can read one match through the public API. An unknown id gives an empty `Optional`. A null id is a caller error, so it throws `IllegalArgumentException`. |
 | One private lock around each public operation | Many threads can start matches at the same time. A plain `HashMap` and a `long` id counter under one lock are simple and correct. The plan said `AtomicLong`, but under the lock a plain `long` is sufficient. |
 | A `Set` of active team keys (normalized name in lower case) | The check "team already plays" is one lookup. The check and the insert run under the same lock, so two threads cannot start two matches with the same team. |
+| Team name rules in a package-private `TeamNames` utility class | `normalize` and `key` are pure functions on names. They do not use the scoreboard state, so they are apart from it. Package-private, so the public API does not change. The other private helpers of `InMemoryScoreboard` are instance methods. |
 | `IllegalArgumentException` for bad input, `IllegalStateException` for a conflict with the current state | Standard JDK exceptions. Callers can tell a wrong call from a busy team. No custom exceptions. |
 | `void updateScore(Long matchId, int homeScore, int awayScore)` | Callers read the new state with `findMatch`. `int` scores cannot be null. |
 | `void finishMatch(Long matchId)` | The caller does not need the final score as a return value. It can read it from `getFinishedMatches()`. |

@@ -344,3 +344,15 @@ AI was used as a pair programmer: to read the requirements, plan the work, make 
 - Fix 3 (test structure): tests with separate phases now have `// given`, `// when` and `// then` markers. When `assertThatThrownBy` is the action, the marker is `// when / then`. One-statement tests have no markers.
 - Finding 7 (rejected during the fix): the `final` in `runAtOnce` stays. Without it, Checkstyle `VariableDeclarationUsageDistance` fails the build.
 - Fixes 4, 5, 6 (docs): README.md and AGENTS.md now say JUnit 6 (Jupiter), as the pom uses JUnit 6.1.3. The `findMatch` Javadoc now says "no match in progress has this id", because a finished match also gives an empty result. README.md now says a World Cup has about 100 matches (the 2026 format has 104).
+
+### 19. Extract the team name helpers
+
+**Prompt:**
+
+> normalize, key, capitalize can be extracted to utility class. For the rest private methods remove static
+
+**Decisions:**
+
+- A new package-private `final class TeamNames` in the `service` package holds `normalize`, `key` and the `SEPARATOR` pattern. `capitalize` stays private in `TeamNames`, because only `normalize` uses it. The public API does not change.
+- `describe`, `totalScore`, `requireId` and `requireScore` in `InMemoryScoreboard` are now instance methods. `getSummary` uses `this::totalScore`.
+- No new tests: this is a refactor, and the 67 tests on the public API cover the behavior.
