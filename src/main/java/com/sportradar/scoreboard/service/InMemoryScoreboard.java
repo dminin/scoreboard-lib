@@ -160,7 +160,11 @@ public final class InMemoryScoreboard implements Scoreboard {
     }
 
     private static String key(String normalizedName) {
-        return normalizedName.toLowerCase(Locale.ROOT);
+        return normalizedName.codePoints()
+                .map(Character::toUpperCase)
+                .map(Character::toLowerCase)
+                .collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append)
+                .toString();
     }
 
     private static String capitalize(String word) {

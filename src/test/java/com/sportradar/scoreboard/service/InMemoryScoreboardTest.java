@@ -133,6 +133,20 @@ class InMemoryScoreboardTest {
         assertThat(scoreboard.findMatch(1L)).isEmpty();
     }
 
+    @Test
+    void startMatch_whenSameTeamWithSpecialCaseMapping_throws() {
+        assertThatThrownBy(() -> scoreboard.startMatch("Türkiye", "TÜRKİYE"))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void startMatch_whenTeamWithSpecialCaseMappingAlreadyPlaying_throws() {
+        scoreboard.startMatch("Türkiye", "Canada");
+
+        assertThatThrownBy(() -> scoreboard.startMatch("TÜRKİYE", "Brazil"))
+                .isInstanceOf(IllegalStateException.class);
+    }
+
     @ParameterizedTest
     @CsvSource({
         "' mexico ', Brazil",
