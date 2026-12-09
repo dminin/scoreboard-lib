@@ -320,3 +320,4 @@ AI was used as a pair programmer: to read the requirements, plan the work, make 
 - The artifactId changed from `football-score-board` to `scoreboard` in `pom.xml` and in the README dependency example. The jar is now `scoreboard-1.0.0-SNAPSHOT.jar`.
 - The package `com.sportradar.scoreboard`, the logger name and the CI workflow already used `scoreboard`. No other file used the old name.
 - The GitHub repository name `sportradar-football-score-board-lib` does not change, because a rename changes shared state outside this repository.
+- Later, the user renamed the GitHub repository to `sportradar-football-scoreboard-lib`. The agent renamed the local folder to the same name and checked that `origin` uses the new URL.
