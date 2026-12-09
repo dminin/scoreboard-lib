@@ -30,10 +30,13 @@ class InMemoryScoreboardTest {
 
     @Test
     void startMatch_withValidTeams_matchStartsAtZeroZero() {
+        // given
         var before = Instant.now();
 
+        // when
         var id = scoreboard.startMatch("Mexico", "Canada");
 
+        // then
         var after = Instant.now();
         var match = scoreboard.findMatch(id).orElseThrow();
         assertThat(match.id()).isEqualTo(id);
@@ -46,9 +49,11 @@ class InMemoryScoreboardTest {
 
     @Test
     void startMatch_twice_returnsIncreasingIdsFromOne() {
+        // when
         var first = scoreboard.startMatch("Mexico", "Canada");
         var second = scoreboard.startMatch("Spain", "Brazil");
 
+        // then
         assertThat(first).isEqualTo(1L);
         assertThat(second).isEqualTo(2L);
         assertThat(scoreboard.findMatch(first).orElseThrow().homeTeam()).isEqualTo("Mexico");
@@ -57,8 +62,10 @@ class InMemoryScoreboardTest {
 
     @Test
     void findMatch_unknownId_returnsEmpty() {
+        // given
         scoreboard.startMatch("Mexico", "Canada");
 
+        // when / then
         assertThat(scoreboard.findMatch(99L)).isEmpty();
     }
 
@@ -96,31 +103,40 @@ class InMemoryScoreboardTest {
         "𐐨bc               | 𐐀bc"
     })
     void startMatch_withUnformattedNames_storesNormalizedNames(String input, String expected) {
+        // when
         var id = scoreboard.startMatch(input, "Canada");
 
+        // then
         assertThat(scoreboard.findMatch(id).orElseThrow().homeTeam()).isEqualTo(expected);
     }
 
     @Test
     void startMatch_withUnformattedAwayName_storesNormalizedName() {
+        // when
         var id = scoreboard.startMatch("Mexico", " brazil ");
 
+        // then
         assertThat(scoreboard.findMatch(id).orElseThrow().awayTeam()).isEqualTo("Brazil");
     }
 
     @Test
     void startMatch_withUnicodeSpacesAndControlChars_storesNormalizedName() {
+        // given
         var name = NBSP + "south" + EM_SPACE + NBSP + "korea" + CONTROL;
 
+        // when
         var id = scoreboard.startMatch(name, "Canada");
 
+        // then
         assertThat(scoreboard.findMatch(id).orElseThrow().homeTeam()).isEqualTo("South Korea");
     }
 
     @Test
     void startMatch_whenTeamWithUnicodeSpacesAlreadyPlaying_throws() {
+        // given
         scoreboard.startMatch("Mexico", "Canada");
 
+        // when / then
         assertThatThrownBy(() -> scoreboard.startMatch("Mexico" + NBSP, "Brazil"))
                 .isInstanceOf(IllegalStateException.class);
         assertThatThrownBy(() -> scoreboard.startMatch("Brazil", EM_SPACE + "Canada" + EM_SPACE))
@@ -142,8 +158,10 @@ class InMemoryScoreboardTest {
 
     @Test
     void startMatch_whenTeamWithSpecialCaseMappingAlreadyPlaying_throws() {
+        // given
         scoreboard.startMatch("Türkiye", "Canada");
 
+        // when / then
         assertThatThrownBy(() -> scoreboard.startMatch("TÜRKİYE", "Brazil"))
                 .isInstanceOf(IllegalStateException.class);
     }
@@ -156,9 +174,11 @@ class InMemoryScoreboardTest {
         "Brazil, canada"
     })
     void startMatch_whenTeamAlreadyPlaying_throws(String homeTeam, String awayTeam) {
+        // given
         var first = scoreboard.startMatch("Mexico", "Canada");
         var original = scoreboard.findMatch(first).orElseThrow();
 
+        // when / then
         assertThatThrownBy(() -> scoreboard.startMatch(homeTeam, awayTeam))
                 .isInstanceOf(IllegalStateException.class);
 
@@ -168,13 +188,16 @@ class InMemoryScoreboardTest {
 
     @Test
     void startMatch_concurrentDistinctTeams_allMatchesStored() throws Exception {
+        // given
         var threads = 50;
         var tasks = IntStream.range(0, threads)
                 .<Callable<Long>>mapToObj(i -> () -> scoreboard.startMatch("Home" + i, "Away" + i))
                 .toList();
 
+        // when
         var ids = runAtOnce(tasks).stream().map(Future::resultNow).toList();
 
+        // then
         var expectedIds = LongStream.rangeClosed(1, threads).boxed().toList();
         assertThat(ids).containsExactlyInAnyOrderElementsOf(expectedIds);
         ids.forEach(id -> assertThat(scoreboard.findMatch(id)).isPresent());
@@ -182,13 +205,16 @@ class InMemoryScoreboardTest {
 
     @Test
     void startMatch_concurrentSameTeam_onlyOneSucceeds() throws Exception {
+        // given
         var threads = 50;
         var tasks = IntStream.range(0, threads)
                 .<Callable<Long>>mapToObj(i -> () -> scoreboard.startMatch("Mexico", "Team" + i))
                 .toList();
 
+        // when
         var futures = runAtOnce(tasks);
 
+        // then
         assertThat(futures).filteredOn(f -> f.state() == Future.State.SUCCESS).hasSize(1);
         assertThat(futures).filteredOn(f -> f.state() != Future.State.SUCCESS)
                 .extracting(Future::exceptionNow)
@@ -213,12 +239,15 @@ class InMemoryScoreboardTest {
     @ParameterizedTest
     @CsvSource({"3, 1", "1, 1", "0, 0", "99, 99"})
     void updateScore_withValidScores_setsAbsoluteScore(int homeScore, int awayScore) {
+        // given
         var id = scoreboard.startMatch("Mexico", "Canada");
         var original = scoreboard.findMatch(id).orElseThrow();
         scoreboard.updateScore(id, 2, 1);
 
+        // when
         scoreboard.updateScore(id, homeScore, awayScore);
 
+        // then
         assertThat(scoreboard.findMatch(id)).contains(new Match(id, "Mexico", "Canada",
                 homeScore, awayScore, original.startedAt()));
     }
@@ -227,9 +256,11 @@ class InMemoryScoreboardTest {
     @CsvSource({"-1, 0, -1", "0, -1, -1", "100, 0, 100", "0, 100, 100"})
     void updateScore_whenScoreOutOfRange_throwsAndKeepsScore(
             int homeScore, int awayScore, String invalidScore) {
+        // given
         var id = scoreboard.startMatch("Mexico", "Canada");
         scoreboard.updateScore(id, 2, 1);
 
+        // when / then
         assertThatThrownBy(() -> scoreboard.updateScore(id, homeScore, awayScore))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining(invalidScore);
@@ -241,6 +272,7 @@ class InMemoryScoreboardTest {
 
     @Test
     void updateScore_concurrentDistinctMatches_allScoresStored() throws Exception {
+        // given
         var threads = 50;
         var ids = IntStream.range(0, threads)
                 .mapToObj(i -> scoreboard.startMatch("Home" + i, "Away" + i))
@@ -252,8 +284,10 @@ class InMemoryScoreboardTest {
                 })
                 .toList();
 
+        // when
         runAtOnce(tasks).forEach(Future::resultNow);
 
+        // then
         IntStream.range(0, threads).forEach(i -> {
             var match = scoreboard.findMatch(ids.get(i)).orElseThrow();
             assertThat(match.homeScore()).isEqualTo(i);
@@ -263,10 +297,13 @@ class InMemoryScoreboardTest {
 
     @Test
     void finishMatch_whenInProgress_removesMatch() {
+        // given
         var id = scoreboard.startMatch("Mexico", "Canada");
 
+        // when
         scoreboard.finishMatch(id);
 
+        // then
         assertThat(scoreboard.findMatch(id)).isEmpty();
     }
 
@@ -285,9 +322,11 @@ class InMemoryScoreboardTest {
 
     @Test
     void finishMatch_whenAlreadyFinished_throwsAndKeepsHistory() {
+        // given
         var id = scoreboard.startMatch("Mexico", "Canada");
         scoreboard.finishMatch(id);
 
+        // when / then
         assertThatThrownBy(() -> scoreboard.finishMatch(id))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining(String.valueOf(id));
@@ -296,9 +335,11 @@ class InMemoryScoreboardTest {
 
     @Test
     void updateScore_whenMatchFinished_throws() {
+        // given
         var id = scoreboard.startMatch("Mexico", "Canada");
         scoreboard.finishMatch(id);
 
+        // when / then
         assertThatThrownBy(() -> scoreboard.updateScore(id, 1, 0))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining(String.valueOf(id));
@@ -306,11 +347,14 @@ class InMemoryScoreboardTest {
 
     @Test
     void startMatch_whenTeamsFinishedMatch_startsNewMatch() {
+        // given
         var first = scoreboard.startMatch("Mexico", "Canada");
         scoreboard.finishMatch(first);
 
+        // when
         var second = scoreboard.startMatch("Canada", "Mexico");
 
+        // then
         assertThat(second).isNotEqualTo(first);
         assertThat(scoreboard.findMatch(second)).hasValueSatisfying(match -> {
             assertThat(match.homeTeam()).isEqualTo("Canada");
@@ -320,6 +364,7 @@ class InMemoryScoreboardTest {
 
     @Test
     void finishMatch_concurrentFinishOfSameMatch_exactlyOneSucceeds() throws Exception {
+        // given
         var threads = 50;
         var id = scoreboard.startMatch("Mexico", "Canada");
         var tasks = IntStream.range(0, threads)
@@ -329,8 +374,10 @@ class InMemoryScoreboardTest {
                 })
                 .toList();
 
+        // when
         var futures = runAtOnce(tasks);
 
+        // then
         assertThat(futures).filteredOn(f -> f.state() == Future.State.SUCCESS).hasSize(1);
         assertThat(futures).filteredOn(f -> f.state() == Future.State.FAILED)
                 .hasSize(threads - 1)
@@ -346,14 +393,17 @@ class InMemoryScoreboardTest {
 
     @Test
     void getSummary_withSpecExample_returnsExpectedOrder() {
+        // given
         scoreboard.updateScore(scoreboard.startMatch("Mexico", "Canada"), 0, 5);
         scoreboard.updateScore(scoreboard.startMatch("Spain", "Brazil"), 10, 2);
         scoreboard.updateScore(scoreboard.startMatch("Germany", "France"), 2, 2);
         scoreboard.updateScore(scoreboard.startMatch("Uruguay", "Italy"), 6, 6);
         scoreboard.updateScore(scoreboard.startMatch("Argentina", "Australia"), 3, 1);
 
+        // when
         var summary = scoreboard.getSummary();
 
+        // then
         assertThat(summary)
                 .extracting(Match::homeTeam, Match::homeScore, Match::awayTeam, Match::awayScore)
                 .containsExactly(
@@ -366,10 +416,13 @@ class InMemoryScoreboardTest {
 
     @Test
     void getSummary_whenListChanged_throws() {
+        // given
         scoreboard.startMatch("Mexico", "Canada");
 
+        // when
         var summary = scoreboard.getSummary();
 
+        // then
         assertThatThrownBy(() -> summary.remove(0))
                 .isInstanceOf(UnsupportedOperationException.class);
         assertThatThrownBy(summary::clear)
@@ -378,13 +431,16 @@ class InMemoryScoreboardTest {
 
     @Test
     void getSummary_afterLaterUpdateAndFinish_keepsOldSnapshot() {
+        // given
         var mexico = scoreboard.startMatch("Mexico", "Canada");
         var spain = scoreboard.startMatch("Spain", "Brazil");
         var summary = scoreboard.getSummary();
 
+        // when
         scoreboard.updateScore(mexico, 3, 1);
         scoreboard.finishMatch(spain);
 
+        // then
         assertThat(summary)
                 .extracting(Match::homeTeam, Match::homeScore, Match::awayScore)
                 .containsExactly(tuple("Spain", 0, 0), tuple("Mexico", 0, 0));
@@ -392,18 +448,23 @@ class InMemoryScoreboardTest {
 
     @Test
     void getFinishedMatches_whenNoMatchFinished_returnsEmptyList() {
+        // given
         scoreboard.startMatch("Mexico", "Canada");
 
+        // when / then
         assertThat(scoreboard.getFinishedMatches()).isEmpty();
     }
 
     @Test
     void getFinishedMatches_afterFinish_containsMatchWithFinalScore() {
+        // given
         var id = scoreboard.startMatch("Mexico", "Canada");
         scoreboard.updateScore(id, 0, 5);
 
+        // when
         scoreboard.finishMatch(id);
 
+        // then
         assertThat(scoreboard.getFinishedMatches())
                 .extracting(Match::id, Match::homeTeam, Match::awayTeam,
                         Match::homeScore, Match::awayScore)
@@ -412,14 +473,17 @@ class InMemoryScoreboardTest {
 
     @Test
     void getFinishedMatches_whenManyFinished_returnsMostRecentlyFinishedFirst() {
+        // given
         var mexico = scoreboard.startMatch("Mexico", "Canada");
         var spain = scoreboard.startMatch("Spain", "Brazil");
         var germany = scoreboard.startMatch("Germany", "France");
 
+        // when
         scoreboard.finishMatch(spain);
         scoreboard.finishMatch(mexico);
         scoreboard.finishMatch(germany);
 
+        // then
         assertThat(scoreboard.getFinishedMatches())
                 .extracting(Match::id)
                 .containsExactly(germany, mexico, spain);
@@ -427,10 +491,13 @@ class InMemoryScoreboardTest {
 
     @Test
     void getFinishedMatches_whenListChanged_throws() {
+        // given
         scoreboard.finishMatch(scoreboard.startMatch("Mexico", "Canada"));
 
+        // when
         var finished = scoreboard.getFinishedMatches();
 
+        // then
         assertThatThrownBy(() -> finished.remove(0))
                 .isInstanceOf(UnsupportedOperationException.class);
         assertThatThrownBy(finished::clear)
@@ -439,26 +506,32 @@ class InMemoryScoreboardTest {
 
     @Test
     void getFinishedMatches_afterLaterFinish_keepsOldSnapshot() {
+        // given
         var mexico = scoreboard.startMatch("Mexico", "Canada");
         var spain = scoreboard.startMatch("Spain", "Brazil");
         scoreboard.finishMatch(mexico);
         var finished = scoreboard.getFinishedMatches();
 
+        // when
         scoreboard.finishMatch(spain);
 
+        // then
         assertThat(finished).extracting(Match::id).containsExactly(mexico);
     }
 
     @Test
     void getFinishedMatches_afterRematch_containsBothMatches() {
+        // given
         var first = scoreboard.startMatch("Mexico", "Canada");
         scoreboard.updateScore(first, 1, 0);
         scoreboard.finishMatch(first);
 
+        // when
         var second = scoreboard.startMatch("Mexico", "Canada");
         scoreboard.updateScore(second, 0, 2);
         scoreboard.finishMatch(second);
 
+        // then
         assertThat(scoreboard.getFinishedMatches())
                 .extracting(Match::id, Match::homeScore, Match::awayScore)
                 .containsExactly(tuple(second, 0, 2), tuple(first, 1, 0));
@@ -466,6 +539,7 @@ class InMemoryScoreboardTest {
 
     @Test
     void getFinishedMatches_whenManyThreadsFinish_containsEveryMatchOnce() throws Exception {
+        // given
         var threads = 50;
         var ids = IntStream.range(0, threads)
                 .mapToObj(i -> scoreboard.startMatch("Home" + i, "Away" + i))
@@ -477,8 +551,10 @@ class InMemoryScoreboardTest {
                 })
                 .toList();
 
+        // when
         runAtOnce(tasks).forEach(Future::resultNow);
 
+        // then
         assertThat(scoreboard.getFinishedMatches()).extracting(Match::id)
                 .doesNotHaveDuplicates()
                 .containsExactlyInAnyOrderElementsOf(ids);
