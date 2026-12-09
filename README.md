@@ -121,7 +121,7 @@ It logs nothing at `INFO` or higher and it does not log errors, because it throw
 |----------|--------|
 | Java 21 (LTS) | Current long-term support release. Records and sealed types are available. |
 | Maven with wrapper | The task requires Maven. The wrapper gives the same Maven version to all reviewers. |
-| JUnit 5 + AssertJ | Standard test stack. AssertJ gives clear assertions for ordered collections. |
+| JUnit 6 (Jupiter) + AssertJ | Standard test stack. AssertJ gives clear assertions for ordered collections. |
 | Checkstyle with Google Java Style | One known style standard, checked at the `validate` phase. Violations of warning level or higher fail the build. Config: `config/checkstyle/checkstyle.xml`, outside `src/main/resources`, so it is not in the jar (from Checkstyle 14.5.0 `google_checks.xml`, with 4-space indentation instead of 2). |
 | JaCoCo, branch coverage of 90% or more, checked at `verify` | Branch coverage shows untested decisions better than line coverage. The agent adds itself to the test JVM only, so the jar does not change. The report runs before the check, so the report is available also when the check fails. CI uploads it with `if: always()`. |
 | TDD in vertical slices, one commit per slice | Each behavior starts as a failing test at the public API. The test and the code go in one commit, so every commit builds and CI stays green. Trade-off: the red step is not visible as its own commit. |
@@ -156,7 +156,7 @@ It logs nothing at `INFO` or higher and it does not log errors, because it throw
 - `getSummary` sorts all matches on each call (O(n log n)). A live scoreboard has few matches, so a sorted index is not necessary.
 - No race test for `getSummary`: it reads under the same lock as the other operations and returns immutable records in an unmodifiable list.
 - No injected `Clock`: tests cannot set an exact `startedAt`. They check a time window. Equal `startedAt` values are possible, so the id breaks ties.
-- The history has no bound: memory grows with each finished match. This is acceptable, because a World Cup has 64 matches.
+- The history has no bound: memory grows with each finished match. This is acceptable, because a World Cup has about 100 matches.
 - Simple name rule: an all-upper-case word stays as given, so `USA` stays `USA` but `usa` becomes `Usa`. Names such as `Guinea-Bissau` lose the second capital letter. A full list of team names would fix this, but it is out of scope.
 
 ## Extra feature

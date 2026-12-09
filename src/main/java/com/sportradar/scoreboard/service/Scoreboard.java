@@ -32,7 +32,7 @@ public interface Scoreboard {
      * Finds a match that is in progress.
      *
      * @param id id of the match
-     * @return the match, or an empty {@link Optional} when no match has this id
+     * @return the match, or an empty {@link Optional} when no match in progress has this id
      * @throws IllegalArgumentException when {@code id} is null
      */
     Optional<Match> findMatch(Long id);

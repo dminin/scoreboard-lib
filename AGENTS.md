@@ -44,7 +44,7 @@ Build every behavior test-first, in vertical slices:
 Rules:
 - Test at the public seam: the library's public API (for example `Scoreboard`). Observe behavior only through that API, so tests survive refactoring.
 - Take expected values from the spec: literals and worked examples from the requirements (for example the summary order example), never values recomputed the way the code computes them.
-- Use JUnit 5 and AssertJ, which the pom already has.
+- Use JUnit 6 (Jupiter) and AssertJ, which the pom already has.
 - Name tests `methodUnderTest_condition_expectedResult`, for example `startMatch_whenTeamAlreadyPlaying_throws`.
 - **Test readability**: Structure test bodies with `// given`, `// when`, `// then` sections where applicable.
 - A slice is done when `./mvnw verify` is green (compile, Checkstyle, tests).
